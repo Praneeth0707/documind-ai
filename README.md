@@ -2,7 +2,7 @@
 
 An interactive AI-powered web application that converts multi-page PDF documents and raw study notes into beginner-friendly explanations, structured revision summaries, and practice multiple-choice questions (MCQs).
 
-🔗 **Live App:** https://streamlit.app
+🔗 **Live App:** https://documind-ai-hxdls3xqmypsehqfeacsyl.streamlit.app/
 
 ---
 
