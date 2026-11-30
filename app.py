@@ -166,12 +166,14 @@ def build_simple_pdf_bytes(text: str) -> bytes:
 # ==============================================================================
 # 1. SEARCH BAR + EDGE ARROW DROPDOWN (LEVELS) + VOICE SEARCH
 # ==============================================================================
-s_col, lvl_col, v_col = st.columns((2.7, 1.35, 1.1), gap="small")
+s_col, lvl_col, v_col = st.columns(3, gap="small")
 
 with s_col:
     search_query = st.text_input(
         "Search Topic",
-        placeholder="🔍 Search any topic or command (e.g., 'Database Normalization' or 'Quiz on Python')...",
+        placeholder="🔍 Search topic or command (e.g., 'Database Normalization' or 'Quiz on Python')...",
         label_visibility="collapsed",
         key="main_search_input",
     )
+
+with lvl_col:
