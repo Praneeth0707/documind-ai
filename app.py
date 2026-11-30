@@ -212,7 +212,7 @@ def stream_openrouter(prompt: str, key: str):
     client = OpenRouter(api_key=key)
     stream = client.chat.send(model="openrouter/free", messages=list(({"role": "user", "content": prompt},)), stream=True)
     for event in stream:
-        delta = event.choices.delta.content if event.choices else None
+        delta = event.choices[0].delta.content if event.choices else None
         if delta:
             yield delta
 
