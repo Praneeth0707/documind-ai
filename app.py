@@ -137,7 +137,7 @@ if generate_btn:
     elif not final_input:
         st.warning("Enter a topic, add a PDF file, or paste notes first!")
     else:
-        with st.spinner("Generating with DocuMind AI v2.8..."):
+        with st.spinner("Generating with DocuMind AI v2.0..."):
             try:
                 st.session_state["doc_content"] = final_input[:6000]
                 af = feature
