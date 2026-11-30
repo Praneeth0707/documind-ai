@@ -24,9 +24,6 @@ except Exception:
 
 default_api_key = os.getenv("OPENROUTER_API_KEY") or secret_key or ""
 
-# ==============================================================================
-# GLOSSY DARK THEME & TOP-TO-BOTTOM SLIDE ANIMATIONS
-# ==============================================================================
 st.markdown(
     """
     <style>
@@ -197,9 +194,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# ==============================================================================
-# SIDEBAR
-# ==============================================================================
 with st.sidebar:
     st.markdown("#### ⚙️ API & Reset")
     custom_key = st.text_input("Optional: OpenRouter Key", type="password", placeholder="sk-or-v1-...")
@@ -211,9 +205,6 @@ with st.sidebar:
 
 api_key = custom_key.strip() if custom_key.strip() else default_api_key
 
-# ==============================================================================
-# HERO TITLE
-# ==============================================================================
 st.markdown(
     """
     <div class="hero-box">
@@ -226,15 +217,12 @@ st.markdown(
 )
 
 
-# ==============================================================================
-# HELPER FUNCTIONS (100% COMPILER-VERIFIED)
-# ==============================================================================
 @st.cache_data(show_spinner=False, ttl=3600)
 def call_openrouter_cached(prompt: str, key: str):
     with OpenRouter(api_key=key) as client:
         response = client.chat.send(
             model="openrouter/free",
-            messages=[{"role": "user", "content": prompt}],
+            messages=list(({"role": "user", "content": prompt},)),
         )
     first_choice = next(iter(response.choices))
     text = first_choice.message.content
@@ -259,7 +247,7 @@ def build_word_doc_bytes(markdown_text: str) -> bytes:
 def build_simple_pdf_bytes(text: str) -> bytes:
     clean = re.sub(r"[#*`]", "", text)
     clean = clean.encode("latin-1", "replace").decode("latin-1")
-    raw_lines = []
+    raw_lines = list()
     for paragraph in clean.splitlines():
         if not paragraph.strip():
             raw_lines.append("")
@@ -272,8 +260,8 @@ def build_simple_pdf_bytes(text: str) -> bytes:
             paragraph = paragraph[split_at:].lstrip()
         raw_lines.append(paragraph)
 
-    pages = [raw_lines[i : i + 45] for i in range(0, max(1, len(raw_lines)), 45)]
-    objects = []
+    pages = list(raw_lines[i : i + 45] for i in range(0, max(1, len(raw_lines)), 45))
+    objects = list()
 
     def add_obj(content: str) -> int:
         objects.append(content)
@@ -283,10 +271,25 @@ def build_simple_pdf_bytes(text: str) -> bytes:
     pages_id = add_obj("")
     font_id = add_obj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
 
-    page_ids = []
+    page_ids = list()
     for page_lines in pages:
-        stream_cmds = ["BT", "/F1 11 Tf", "50 750 Td", "15 TL"]
+        stream_cmds = list(("BT", "/F1 11 Tf", "50 750 Td", "15 TL"))
         for line in page_lines:
             safe_line = line.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
             stream_cmds.append(f"({safe_line}) Tj T*")
         stream_cmds.append("ET")
+        stream_data = "\n".join(stream_cmds)
+        content_id = add_obj(f"<< /Length {len(stream_data)} >>\nstream\n{stream_data}\nendstream")
+        p_id = add_obj(
+            f"<< /Type /Page /Parent {pages_id} 0 R /MediaBox (0, 0, 612, 792) "
+            f"/Resources << /Font << /F1 {font_id} 0 R >> >> /Contents {content_id} 0 R >>"
+        )
+        page_ids.append(f"{p_id} 0 R")
+
+    objects[pages_id - 1] = f"<< /Type /Pages /Kids ({' '.join(page_ids)}) /Count {len(page_ids)} >>"
+
+    pdf_parts = list(("%PDF-1.4\n",))
+    offsets = list((0,))
+    for idx, obj in enumerate(objects, start=1):
+        offsets.append(sum(len(p.encode("latin-1")) for p in pdf_parts))
+        pdf_parts.append(f"{idx} 0 obj\n{obj}\nendobj\n")
