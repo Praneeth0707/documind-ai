@@ -52,7 +52,7 @@ with st.sidebar:
     custom_key = st.text_input("Optional: OpenRouter Key", type="password", placeholder="sk-or-v1-...")
     st.caption("Free key: [openrouter.ai/keys](https://openrouter.ai)")
     if st.button("🔄 Clear All"):
-        for k in ["last_feature", "last_reply", "last_tokens", "doc_content", "chat_history"]:
+        for k in ("last_feature", "last_reply", "last_tokens", "doc_content", "chat_history"):
             st.session_state.pop(k, None)
         st.rerun()
 
@@ -83,7 +83,7 @@ def call_openrouter_cached(prompt: str, key: str):
     with OpenRouter(api_key=key) as client:
         response = client.chat.send(
             model="openrouter/free",
-            messages=[{"role": "user", "content": prompt}],
+            messages=list(({"role": "user", "content": prompt},)),
         )
     first_choice = next(iter(response.choices))
     text = first_choice.message.content
@@ -108,7 +108,7 @@ def build_word_doc_bytes(markdown_text: str) -> bytes:
 def build_simple_pdf_bytes(text: str) -> bytes:
     clean = re.sub(r"[#*`]", "", text)
     clean = clean.encode("latin-1", "replace").decode("latin-1")
-    raw_lines = []
+    raw_lines = list()
     for paragraph in clean.splitlines():
         if not paragraph.strip():
             raw_lines.append("")
@@ -121,8 +121,8 @@ def build_simple_pdf_bytes(text: str) -> bytes:
             paragraph = paragraph[split_at:].lstrip()
         raw_lines.append(paragraph)
 
-    pages = [raw_lines[i : i + 45] for i in range(0, max(1, len(raw_lines)), 45)]
-    objects = []
+    pages = list(raw_lines[i : i + 45] for i in range(0, max(1, len(raw_lines)), 45))
+    objects = list()
 
     def add_obj(content: str) -> int:
         objects.append(content)
@@ -132,9 +132,9 @@ def build_simple_pdf_bytes(text: str) -> bytes:
     pages_id = add_obj("")
     font_id = add_obj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
 
-    page_ids = []
+    page_ids = list()
     for page_lines in pages:
-        stream_cmds = ["BT", "/F1 11 Tf", "50 750 Td", "15 TL"]
+        stream_cmds = list(("BT", "/F1 11 Tf", "50 750 Td", "15 TL"))
         for line in page_lines:
             safe_line = line.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
             stream_cmds.append(f"({safe_line}) Tj T*")
@@ -149,8 +149,8 @@ def build_simple_pdf_bytes(text: str) -> bytes:
 
     objects[pages_id - 1] = f"<< /Type /Pages /Kids [{' '.join(page_ids)}] /Count {len(page_ids)} >>"
 
-    pdf_parts = ["%PDF-1.4\n"]
-    offsets = [0]
+    pdf_parts = list(("%PDF-1.4\n",))
+    offsets = list((0,))
     for idx, obj in enumerate(objects, start=1):
         offsets.append(sum(len(p.encode("latin-1")) for p in pdf_parts))
         pdf_parts.append(f"{idx} 0 obj\n{obj}\nendobj\n")
@@ -166,7 +166,7 @@ def build_simple_pdf_bytes(text: str) -> bytes:
 # ==============================================================================
 # 1. SEARCH BAR + EDGE ARROW DROPDOWN (LEVELS) + VOICE SEARCH
 # ==============================================================================
-s_col, lvl_col, v_col = st.columns([2.7, 1.35, 1.1], gap="small")
+s_col, lvl_col, v_col = st.columns((2.7, 1.35, 1.1), gap="small")
 
 with s_col:
     search_query = st.text_input(
@@ -175,6 +175,3 @@ with s_col:
         label_visibility="collapsed",
         key="main_search_input",
     )
-
-with lvl_col:
-    level = st.selectbox(
