@@ -17,6 +17,9 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
+# ==============================================================================
+# CUSTOM STYLING (GLASSMORPHISM & SHIMMER BUTTONS)
+# ==============================================================================
 st.markdown(
     "<style>"
     "@import url('https://googleapis.com');"
@@ -39,10 +42,13 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# ==============================================================================
+# SIDEBAR: API & RESET
+# ==============================================================================
 with st.sidebar:
     st.markdown("### ⚙️ API & Reset")
     custom_key = st.text_input("Optional: Your OpenRouter Key", type="password", placeholder="sk-or-v1-...")
-    st.caption("Free key: [openrouter.ai/keys](https://openrouter.ai/keys)")
+    st.caption("Free key: [openrouter.ai/keys](https://openrouter.ai)")
     if st.button("🔄 Clear All"):
         for k in ["last_feature", "last_reply", "last_tokens", "doc_content", "chat_history"]:
             st.session_state.pop(k, None)
@@ -50,6 +56,9 @@ with st.sidebar:
 
 api_key = custom_key.strip() if custom_key.strip() else default_api_key
 
+# ==============================================================================
+# HERO BANNER
+# ==============================================================================
 st.markdown(
     '<div class="hero-box">'
     '<div class="status-badge">● DocuMind AI v2.0 • Voice, PDF & Study Engine</div>'
@@ -64,6 +73,9 @@ if not api_key:
     st.stop()
 
 
+# ==============================================================================
+# CACHED LLM HELPER
+# ==============================================================================
 @st.cache_data(show_spinner=False, ttl=3600)
 def call_openrouter_cached(prompt: str, key: str):
     with OpenRouter(api_key=key) as client:
@@ -76,6 +88,9 @@ def call_openrouter_cached(prompt: str, key: str):
     return text, tokens
 
 
+# ==============================================================================
+# 1. TOP SEARCH BAR & VOICE COMMAND
+# ==============================================================================
 st.markdown('<div class="glass-panel">', unsafe_allow_html=True)
 
 s_col, v_col = st.columns([3.2, 1.3], gap="medium")
@@ -121,13 +136,20 @@ with v_col:
     )
     components.html(voice_html, height=50)
 
+# ==============================================================================
+# 2. PDF UPLOADER & PASTE LONG NOTES
+# ==============================================================================
 in_col1, in_col2 = st.columns([1, 1.25], gap="large")
 pdf_text = ""
 page_count = 0
 
 with in_col1:
     st.markdown("##### 📄 Upload PDF Document")
-    uploaded_pdf = st.file_uploader("Click Browse files or drag & drop your PDF here", type=["pdf"], key="pdf_uploader_main")
+    uploaded_pdf = st.file_uploader(
+        "Click Browse files or drag & drop your PDF here",
+        type=["pdf"],
+        key="pdf_uploader_main",
+    )
     if uploaded_pdf is not None:
         try:
             reader = PdfReader(uploaded_pdf)
@@ -163,36 +185,3 @@ if final_input:
     )
 
 st.write("")
-
-opt_col1, opt_col2, opt_col3 = st.columns([1.5, 1.1, 1.1], gap="medium")
-
-with opt_col1:
-    feature = st.selectbox(
-        "Choose Output Type",
-        [
-            "📖 Step-by-Step Explanation",
-            "📝 Exam Revision Notes (Pros & Cons)",
-            "⚡ 1-Page Quick Cheat Sheet",
-            "🗂️ Interactive Flashcards (Q&A Cards)",
-            "🎯 Interactive 5-Question Quiz (Scored)",
-            "💻 Code & Real-World Examples",
-        ],
-    )
-
-with opt_col2:
-    level = st.radio("Difficulty Level", ["Simple", "Medium", "Advanced"], index=0, horizontal=True)
-
-with opt_col3:
-    st.write("")
-    generate_btn = st.button("✨ Generate Now")
-
-if generate_btn:
-    if not final_input:
-        st.warning("Please speak/type a topic, upload a PDF, or paste long notes first!")
-    else:
-        with st.spinner("Generating with DocuMind AI..."):
-            try:
-                st.session_state["doc_content"] = final_input[:6000]
-                active_feature = feature
-                q_lower = search_query.lower()
-                if not pdf_text and not pasted_notes:
