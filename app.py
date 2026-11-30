@@ -8,20 +8,14 @@ from dotenv import load_dotenv
 from openrouter import OpenRouter
 from pypdf import PdfReader
 
-st.set_page_config(page_title="DocuMind AI v2.2 | Voice & Study Workspace", page_icon="✨", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="DocuMind AI v2.4 | Voice & Study Workspace", page_icon="✨", layout="wide", initial_sidebar_state="collapsed")
 load_dotenv()
 
-try:
-    secret_key = st.secrets["OPENROUTER_API_KEY"]
-except Exception:
-    secret_key = None
-
-default_api_key = os.getenv("OPENROUTER_API_KEY") or secret_key or ""
+default_api_key = os.getenv("OPENROUTER_API_KEY") or st.secrets.get("OPENROUTER_API_KEY", "")
 
 css_block = (
     "<style>"
     "@import url('https://googleapis.com');"
-    "@keyframes slideDownIn { 0% { opacity: 0.25; transform: translateY(-12px); } 100% { opacity: 1; transform: translateY(0); } }"
     "html, body, [class*='css'] { font-family: 'Inter', sans-serif; }"
     "header[data-testid='stHeader'] { background: transparent !important; height: 2rem !important; }"
     ".block-container { padding-top: 0.5rem !important; padding-bottom: 2rem !important; max-width: 1200px !important; }"
@@ -29,14 +23,14 @@ css_block = (
     "radial-gradient(circle at 85% 25%, rgba(6, 182, 212, 0.22) 0%, transparent 45%), "
     "linear-gradient(135deg, #070b19 0%, #0d1326 55%, #080d1c 100%); color: #f1f5f9; }"
     "section[data-testid='stSidebar'] { width: 245px !important; min-width: 245px !important; background: rgba(13, 19, 38, 0.95) !important; }"
-    ".hero-box { text-align: center; margin-bottom: 0.75rem; animation: slideDownIn 0.4s ease-out; }"
+    ".hero-box { text-align: center; margin-bottom: 0.7rem; }"
     ".v2-tag { display: inline-block; padding: 3px 13px; border-radius: 999px; background: rgba(16, 185, 129, 0.18); "
     "border: 1px solid rgba(16, 185, 129, 0.50); color: #6ee7b7; font-size: 0.75rem; font-weight: 700; margin-bottom: 4px; }"
     ".hero-title { font-size: 2.15rem; font-weight: 800; background: linear-gradient(90deg, #ffffff 0%, #a5b4fc 50%, #38bdf8 100%); "
     "-webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0; }"
     ".hero-sub { color: #94a3b8; font-size: 0.90rem; margin-top: 3px; }"
     ".glass-panel { background: rgba(255, 255, 255, 0.045); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.12); "
-    "border-radius: 16px; padding: 1.15rem 1.3rem; margin-top: 0.8rem; animation: slideDownIn 0.4s ease-out; }"
+    "border-radius: 16px; padding: 1.15rem 1.3rem; margin-top: 0.8rem; }"
     ".stTextInput input { background: rgba(15, 23, 42, 0.90) !important; border: 1.5px solid rgba(56, 189, 248, 0.48) !important; "
     "border-radius: 12px !important; color: #ffffff !important; }"
     ".stTextArea textarea, div[data-baseweb='select'] > div { background: rgba(15, 23, 42, 0.85) !important; "
@@ -64,9 +58,9 @@ with st.sidebar:
 api_key = custom_key.strip() if custom_key.strip() else default_api_key
 
 st.markdown(
-    '<div class="hero-box"><span class="v2-tag">✨ VERSION 2.2 • FULL STUDY & CONVERTER SUITE</span>'
-    '<h1 class="hero-title">DocuMind AI v2.2</h1>'
-    '<p class="hero-sub">Ask any question, speak with Voice Command, add PDF files, paste long notes, and convert outputs to PDF / DOC / MD.</p></div>',
+    '<div class="hero-box"><span class="v2-tag">✨ VERSION 2.4 • CLEAN & VERIFIED</span>'
+    '<h1 class="hero-title">DocuMind AI v2.4</h1>'
+    '<p class="hero-sub">Search, speak, upload PDFs, paste long notes, generate study materials, and download in PDF or DOC.</p></div>',
     unsafe_allow_html=True,
 )
 
@@ -84,7 +78,7 @@ def build_word_doc_bytes(markdown_text: str) -> bytes:
     doc_html = (
         "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>"
         "<head><meta charset='utf-8'></head><body style='font-family:Calibri,Arial;font-size:12pt;line-height:1.6;'>"
-        f"<h2>DocuMind AI v2.2 — Study Notes</h2><hr><div>{escaped}</div></body></html>"
+        f"<h2>DocuMind AI v2.4 — Study Notes</h2><hr><div>{escaped}</div></body></html>"
     )
     return doc_html.encode("utf-8")
 
@@ -137,7 +131,6 @@ def build_simple_pdf_bytes(text: str) -> bytes:
     return "".join(pdf_parts).encode("latin-1")
 
 
-# ROW 1: SEARCH + DEPTH DROPDOWN + VOICE COMMAND + GENERATE BUTTON
 c1, c2, c3, c4 = st.columns((2.1, 1.05, 0.85, 0.85))
 with c1:
     search_query = st.text_input("Search", placeholder="🔍 Ask or search (e.g., 'Help me with Python')...", label_visibility="collapsed")
@@ -159,7 +152,6 @@ with c3:
 with c4:
     top_generate_btn = st.button("✨ Generate", key="top_gen_btn")
 
-# ROW 2: ADD PDF FILE + PASTE LONG NOTES + FORMAT SELECTOR
 col_pdf, col_txt, col_fmt = st.columns((1.1, 1.2, 0.9))
 pdf_text = ""
 page_count = 0
@@ -168,6 +160,17 @@ with col_pdf:
     st.markdown("**📄 Add PDF File**")
     uploaded_pdf = st.file_uploader("Add PDF File", type=("pdf",), label_visibility="collapsed")
     if uploaded_pdf is not None:
-        try:
-            reader = PdfReader(uploaded_pdf)
-            page_count = len(reader.pages)
+        reader = PdfReader(uploaded_pdf)
+        page_count = len(reader.pages)
+        for pg in reader.pages:
+            pdf_text += pg.extract_text() or ""
+        if pdf_text.strip():
+            st.success(f"✅ {uploaded_pdf.name} ({page_count}p)")
+        else:
+            st.warning("⚠️ Scanned PDF (no selectable text).")
+
+with col_txt:
+    st.markdown("**📝 Paste Long Notes / Syllabus**")
+    pasted_notes = st.text_area("Notes", height=95, placeholder="Paste lecture notes or syllabus paragraphs...", label_visibility="collapsed")
+
+with col_fmt:
