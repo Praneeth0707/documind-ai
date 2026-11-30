@@ -8,11 +8,11 @@ from dotenv import load_dotenv
 from openrouter import OpenRouter
 from pypdf import PdfReader
 
-st.set_page_config(page_title="DocuMind AI v2.6", page_icon="✨", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="DocuMind AI v2.8", page_icon="✨", layout="wide", initial_sidebar_state="collapsed")
 load_dotenv()
 default_api_key = os.getenv("OPENROUTER_API_KEY") or st.secrets.get("OPENROUTER_API_KEY", "")
 
-st.markdown("<style>@import url('https://googleapis.com');html,body,[class*='css']{font-family:'Inter',sans-serif;}header[data-testid='stHeader']{background:transparent!important;height:2rem!important;}.block-container{padding-top:0.5rem!important;padding-bottom:2rem!important;max-width:1200px!important;}.stApp{background:radial-gradient(circle at 15% 15%,rgba(99,102,241,0.26) 0%,transparent 45%),radial-gradient(circle at 85% 25%,rgba(6,182,212,0.22) 0%,transparent 45%),linear-gradient(135deg,#070b19 0%,#0d1326 55%,#080d1c 100%);color:#f1f5f9;}section[data-testid='stSidebar']{width:245px!important;min-width:245px!important;background:rgba(13,19,38,0.95)!important;}.hero-box{text-align:center;margin-bottom:0.7rem;}.v2-tag{display:inline-block;padding:3px 13px;border-radius:999px;background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.50);color:#6ee7b7;font-size:0.75rem;font-weight:700;margin-bottom:4px;}.hero-title{font-size:2.1rem;font-weight:800;background:linear-gradient(90deg,#ffffff 0%,#a5b4fc 50%,#38bdf8 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:0;}.hero-sub{color:#94a3b8;font-size:0.9rem;margin-top:3px;}.glass-panel{background:rgba(255,255,255,0.045);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:1.1rem;margin-top:0.8rem;}.stTextInput input,.stTextArea textarea,div[data-baseweb='select']>div{background:rgba(15,23,42,0.88)!important;border:1px solid rgba(56,189,248,0.42)!important;border-radius:12px!important;color:#ffffff!important;}section[data-testid='stFileUploader']{background:rgba(15,23,42,0.80)!important;border:1.5px dashed rgba(56,189,248,0.55)!important;border-radius:12px!important;padding:0.4rem!important;}div.stButton>button,div.stDownloadButton>button{background:linear-gradient(135deg,#4f46e5 0%,#0ea5e9 50%,#7c3aed 100%)!important;color:#ffffff!important;font-weight:700!important;border-radius:12px!important;border:1px solid rgba(255,255,255,0.30)!important;width:100%;}.stat-pill{display:inline-block;background:rgba(99,102,241,0.18);border:1px solid rgba(129,140,248,0.36);border-radius:8px;padding:3px 10px;font-size:0.8rem;color:#c7d2fe;font-weight:600;margin-right:6px;}</style>", unsafe_allow_html=True)
+st.markdown("<style>@import url('https://googleapis.com');html,body,[class*='css']{font-family:'Inter',sans-serif;}header[data-testid='stHeader']{background:transparent!important;height:2rem!important;}.block-container{padding-top:0.5rem!important;padding-bottom:2rem!important;max-width:1150px!important;}.stApp{background:radial-gradient(circle at 15% 15%,rgba(99,102,241,0.26) 0%,transparent 45%),radial-gradient(circle at 85% 25%,rgba(6,182,212,0.22) 0%,transparent 45%),linear-gradient(135deg,#070b19 0%,#0d1326 55%,#080d1c 100%);color:#f1f5f9;}section[data-testid='stSidebar']{width:245px!important;min-width:245px!important;background:rgba(13,19,38,0.95)!important;}.hero-box{text-align:center;margin-bottom:0.8rem;}.v2-tag{display:inline-block;padding:3px 13px;border-radius:999px;background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.50);color:#6ee7b7;font-size:0.75rem;font-weight:700;margin-bottom:4px;}.hero-title{font-size:2.1rem;font-weight:800;background:linear-gradient(90deg,#ffffff 0%,#a5b4fc 50%,#38bdf8 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:0;}.hero-sub{color:#94a3b8;font-size:0.9rem;margin-top:3px;}.glass-panel{background:rgba(255,255,255,0.045);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:1.15rem;margin-top:0.85rem;}.stTextInput input,.stTextArea textarea,div[data-baseweb='select']>div{background:rgba(15,23,42,0.88)!important;border:1px solid rgba(56,189,248,0.42)!important;border-radius:12px!important;color:#ffffff!important;}section[data-testid='stFileUploader']{background:rgba(15,23,42,0.80)!important;border:1.5px dashed rgba(56,189,248,0.55)!important;border-radius:12px!important;padding:0.4rem!important;}div.stButton>button,div.stDownloadButton>button{background:linear-gradient(135deg,#4f46e5 0%,#0ea5e9 50%,#7c3aed 100%)!important;color:#ffffff!important;font-weight:700!important;border-radius:12px!important;border:1px solid rgba(255,255,255,0.30)!important;width:100%;height:42px;}.stat-pill{display:inline-block;background:rgba(99,102,241,0.18);border:1px solid rgba(129,140,248,0.36);border-radius:8px;padding:3px 10px;font-size:0.8rem;color:#c7d2fe;font-weight:600;margin-right:6px;margin-top:4px;}</style>", unsafe_allow_html=True)
 
 st.sidebar.markdown("#### ⚙️ API & Reset")
 custom_key = st.sidebar.text_input("Optional: OpenRouter Key", type="password", placeholder="sk-or-v1-...")
@@ -23,7 +23,7 @@ if st.sidebar.button("🔄 Clear All"):
 
 api_key = custom_key.strip() if custom_key.strip() else default_api_key
 
-st.markdown('<div class="hero-box"><span class="v2-tag">✨ VERSION 2.6 • COMPACT & COMPLETE</span><h1 class="hero-title">DocuMind AI v2.6</h1><p class="hero-sub">Search, speak, add PDF files, paste notes, generate quizzes/flashcards, and download as PDF or DOC.</p></div>', unsafe_allow_html=True)
+st.markdown('<div class="hero-box"><span class="v2-tag">✨ VERSION 2.8 • CLEAN MINIMAL WORKSPACE</span><h1 class="hero-title">DocuMind AI v2.8</h1><p class="hero-sub">Search, speak, add PDF files, paste notes, generate study materials, and export in one click.</p></div>', unsafe_allow_html=True)
 
 @st.cache_data(show_spinner=False, ttl=3600)
 def call_openrouter_cached(prompt: str, key: str):
@@ -34,7 +34,7 @@ def call_openrouter_cached(prompt: str, key: str):
 
 def build_word_doc_bytes(markdown_text: str) -> bytes:
     escaped = html.escape(markdown_text).replace("\n", "<br>")
-    return f"<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body style='font-family:Calibri,Arial;font-size:12pt;line-height:1.6;'><h2>DocuMind AI v2.6</h2><hr><div>{escaped}</div></body></html>".encode("utf-8")
+    return f"<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body style='font-family:Calibri,Arial;font-size:12pt;line-height:1.6;'><h2>DocuMind AI</h2><hr><div>{escaped}</div></body></html>".encode("utf-8")
 
 def build_simple_pdf_bytes(text: str) -> bytes:
     clean = re.sub(r"[#*`]", "", text).encode("latin-1", "replace").decode("latin-1")
@@ -81,14 +81,15 @@ def build_simple_pdf_bytes(text: str) -> bytes:
     parts.append(f"trailer\n<< /Size {len(objs) + 1} /Root {cat_id} 0 R >>\nstartxref\n{xref}\n%%EOF")
     return "".join(parts).encode("latin-1")
 
-c1, c2, c3, c4 = st.columns((2.1, 1.05, 0.85, 0.85))
-search_query = c1.text_input("Search", placeholder="🔍 Ask or search (e.g., 'Help me with Python')...", label_visibility="collapsed")
+# ROW 1: SEARCH + DEPTH ARROW + VOICE
+c1, c2, c3 = st.columns((2.4, 1.1, 0.8))
+search_query = c1.text_input("Search", placeholder="🔍 Ask or search any topic (e.g., 'Help me with Python')...", label_visibility="collapsed")
 level = c2.selectbox("Depth", ("🟢 Beginner-Friendly", "🟡 Intermediate", "🔴 Expert / Deep-Dive", "⚡ Exam Revision"), label_visibility="collapsed")
 with c3:
     components.html('<button id="micBtn" onclick="startVoice()" style="width:100%;height:40px;border-radius:12px;border:1px solid rgba(56,189,248,0.55);background:linear-gradient(135deg,#0ea5e9,#6366f1);color:white;font-weight:700;font-family:Inter,sans-serif;font-size:13px;cursor:pointer;">🎙️ Voice</button><script>function startVoice(){const b=document.getElementById("micBtn");const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){b.innerText="Chrome/Edge";return;}const r=new SR();r.lang="en-IN";b.innerText="🔴 Listening";r.onresult=function(e){const t=e.results.item(0).item(0).transcript;b.innerText="✅ Done";const ins=window.parent.document.querySelectorAll("input[type=text]");if(ins.length>0){const el=ins.item(0);const s=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,"value").set;s.call(el,t);el.dispatchEvent(new Event("input",{bubbles:true}));}setTimeout(()=>{b.innerText="🎙️ Voice";},1500);};r.onerror=function(){b.innerText="🎙️ Retry";};r.start();}</script>', height=44)
-top_generate_btn = c4.button("✨ Generate", key="top_gen")
 
-col_pdf, col_txt, col_fmt = st.columns((1.1, 1.2, 0.9))
+# ROW 2: ADD PDF FILE + PASTE LONG NOTES + OUTPUT TYPE
+col_pdf, col_txt, col_fmt = st.columns((1.2, 1.3, 1.0))
 pdf_text = ""
 page_count = 0
 col_pdf.markdown("**📄 Add PDF File**")
@@ -104,109 +105,25 @@ if uploaded_pdf is not None:
         col_pdf.warning("⚠️ Scanned PDF (no selectable text).")
 
 col_txt.markdown("**📝 Paste Long Notes**")
-pasted_notes = col_txt.text_area("Notes", height=95, placeholder="Paste lecture notes or syllabus...", label_visibility="collapsed")
+pasted_notes = col_txt.text_area("Notes", height=88, placeholder="Paste lecture notes or syllabus...", label_visibility="collapsed")
 
-col_fmt.markdown("**📚 Output Type & Generate**")
+col_fmt.markdown("**📚 Output Type**")
 feature = col_fmt.selectbox("Format", ("📖 Step-by-Step Explanation", "📝 Exam Revision Notes", "⚡ 1-Page Cheat Sheet", "🗂️ Interactive Flashcards", "🎯 5-Question Quiz", "💻 Code & Examples"), label_visibility="collapsed")
-bottom_generate_btn = col_fmt.button("🚀 Generate Full Output", key="bot_gen")
 
 final_input = pdf_text.strip() or pasted_notes.strip() or search_query.strip()
+
+# ROW 3: SINGLE GENERATE BUTTON (BELOW ADD PDF) + FORMAT ARROW DROPDOWN + SINGLE DOWNLOAD BUTTON
+b1, b2, b3 = st.columns((1.2, 1.1, 1.1))
+generate_btn = b1.button("✨ Generate", key="single_gen")
+dl_format = b2.selectbox("Download Format", ("📕 PDF (.pdf)", "📘 Word DOC (.doc)", "📝 Markdown (.md)", "📄 Text (.txt)"), label_visibility="collapsed")
+export_text = st.session_state.get("last_reply") or final_input or "DocuMind AI — Study Notes"
+if "PDF" in dl_format:
+    b3.download_button("⬇️ Download", data=build_simple_pdf_bytes(export_text), file_name="documind_notes.pdf", mime="application/pdf", key="dl_btn")
+elif "DOC" in dl_format:
+    b3.download_button("⬇️ Download", data=build_word_doc_bytes(export_text), file_name="documind_notes.doc", mime="application/msword", key="dl_btn")
+elif "Markdown" in dl_format:
+    b3.download_button("⬇️ Download", data=export_text, file_name="documind_notes.md", mime="text/markdown", key="dl_btn")
+else:
+    b3.download_button("⬇️ Download", data=export_text, file_name="documind_notes.txt", mime="text/plain", key="dl_btn")
+
 if final_input:
-    wt = len(final_input.split())
-    pb = f'<span class="stat-pill">📄 {page_count}p</span>' if page_count else ""
-    st.markdown(f'{pb}<span class="stat-pill">📝 {wt:,} words</span><span class="stat-pill">⏱️ ~{max(1, round(wt / 200))}m read</span>', unsafe_allow_html=True)
-
-if top_generate_btn or bottom_generate_btn:
-    if not api_key:
-        st.error("🔑 Paste your OpenRouter API Key in the top-left `>>` sidebar first!")
-    elif not final_input:
-        st.warning("Enter a topic, add a PDF file, or paste notes first!")
-    else:
-        with st.spinner("Generating with DocuMind AI v2.6..."):
-            try:
-                st.session_state["doc_content"] = final_input[:6000]
-                af = feature
-                ql = search_query.lower()
-                if not pdf_text and not pasted_notes:
-                    if "quiz" in ql or "mcq" in ql:
-                        af = "🎯 5-Question Quiz"
-                    elif "flashcard" in ql:
-                        af = "🗂️ Interactive Flashcards"
-                    elif "cheat sheet" in ql or "summary" in ql:
-                        af = "⚡ 1-Page Cheat Sheet"
-                if "Quiz" in af:
-                    prompt = f"Level: {level}. Create 5 MCQs on the text below. Return ONLY valid JSON list with keys question, options (4 choices), answer, explanation:\n\n{final_input[:6000]}"
-                elif "Flashcards" in af:
-                    prompt = f"Level: {level}. Create 6 flashcards on the text below. Return ONLY valid JSON list with keys front and back:\n\n{final_input[:6000]}"
-                else:
-                    prompt = f"Format: {af}\nLevel: {level}\nWrite clear, structured study notes:\n\n{final_input[:6000]}"
-                reply, tokens = call_openrouter_cached(prompt, api_key)
-                st.session_state["last_feature"] = af
-                st.session_state["last_reply"] = reply
-                st.session_state["last_tokens"] = tokens
-            except Exception as e:
-                st.error(f"Error: {e}")
-
-export_text = st.session_state.get("last_reply") or final_input
-if export_text:
-    d1, d2, d3, d4 = st.columns(4)
-    d1.download_button("📕 Download PDF", data=build_simple_pdf_bytes(export_text), file_name="documind_notes.pdf", mime="application/pdf", key="dl_pdf")
-    d2.download_button("📘 Download DOC", data=build_word_doc_bytes(export_text), file_name="documind_notes.doc", mime="application/msword", key="dl_doc")
-    d3.download_button("📝 Download MD", data=export_text, file_name="documind_notes.md", mime="text/markdown", key="dl_md")
-    d4.download_button("📄 Download TXT", data=export_text, file_name="documind_notes.txt", mime="text/plain", key="dl_txt")
-
-if "last_reply" in st.session_state:
-    st.markdown('<div class="glass-panel">', unsafe_allow_html=True)
-    t_out, t_chat = st.tabs(("✨ Generated Output", "💬 Follow-Up Doubts"))
-    s_feat = st.session_state["last_feature"]
-    s_rep = st.session_state["last_reply"]
-    speech = re.sub(r"[#*`{}]", " ", s_rep)[:2500].replace("\n", " ").replace("\r", " ")
-    with t_out:
-        components.html('<button onclick="togSpk()" id="spkBtn" style="padding:8px 18px;border-radius:12px;border:1px solid rgba(255,255,255,0.28);background:linear-gradient(135deg,#10b981,#0ea5e9);color:white;font-weight:700;font-family:Inter,sans-serif;font-size:13px;cursor:pointer;">🔊 Read Aloud</button><script>function togSpk(){const b=document.getElementById("spkBtn");if(window.speechSynthesis.speaking){window.speechSynthesis.cancel();b.innerText="🔊 Read Aloud";}else{const m=new SpeechSynthesisUtterance(' + json.dumps(speech) + ');m.onend=()=>{b.innerText="🔊 Read Aloud";};window.speechSynthesis.speak(m);b.innerText="⏹️ Stop";}}</script>', height=44)
-    if "Quiz" in s_feat:
-        t_out.subheader("🎯 Interactive Quiz")
-        try:
-            qs = json.loads(re.sub(r"```json|```", "", s_rep).strip())
-            ans = dict()
-            for i, q in enumerate(qs):
-                t_out.markdown(f"**Q{i + 1}. {q['question']}**")
-                ans[i] = t_out.radio(f"q_{i}", q["options"], index=None, key=f"qz_{i}", label_visibility="collapsed")
-            if t_out.button("✅ Submit Score"):
-                sc = sum(1 for i, q in enumerate(qs) if ans.get(i) == q["answer"])
-                for i, q in enumerate(qs):
-                    if ans.get(i) == q["answer"]:
-                        t_out.success(f"Q{i + 1}: Correct! ({q['answer']})")
-                    else:
-                        t_out.error(f"Q{i + 1}: Correct answer: **{q['answer']}**")
-                t_out.info(f"🏆 Score: **{sc} / {len(qs)}**")
-        except Exception:
-            t_out.markdown(s_rep)
-    elif "Flashcards" in s_feat:
-        t_out.subheader("🗂️ Flashcards")
-        try:
-            cards = json.loads(re.sub(r"```json|```", "", s_rep).strip())
-            for i, c in enumerate(cards):
-                t_out.expander(f"🃏 Card {i + 1}: {c['front']}").markdown(c["back"])
-        except Exception:
-            t_out.markdown(s_rep)
-    else:
-        t_out.markdown(s_rep)
-    t_out.caption(f"⚡ Tokens: {st.session_state['last_tokens']}")
-
-    if "chat_history" not in st.session_state:
-        st.session_state["chat_history"] = list()
-    for msg in st.session_state["chat_history"]:
-        t_chat.chat_message(msg["role"]).markdown(msg["content"])
-    doubt = t_chat.chat_input("Ask follow-up questions...")
-    if doubt:
-        st.session_state["chat_history"].append({"role": "user", "content": doubt})
-        t_chat.chat_message("user").markdown(doubt)
-        try:
-            ans, _ = call_openrouter_cached(f"Based on:\n{st.session_state['doc_content']}\n\nQuestion: {doubt}", api_key)
-            t_chat.chat_message("assistant").markdown(ans)
-            st.session_state["chat_history"].append({"role": "assistant", "content": ans})
-        except Exception as e:
-            t_chat.error(f"Error: {e}")
-    st.markdown("</div>", unsafe_allow_html=True)
-
-# END_V2_6
