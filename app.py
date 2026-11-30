@@ -251,3 +251,45 @@ if "last_reply" in st.session_state:
         try:
             qs = json.loads(re.sub(r"```json|```", "", s_rep).strip())
             ans = dict()
+            for i, q in enumerate(qs):
+                t_out.markdown(f"**Q{i + 1}. {q['question']}**")
+                ans[i] = t_out.radio(f"q_{i}", q["options"], index=None, key=f"qz_{i}", label_visibility="collapsed")
+            if t_out.button("✅ Submit Score"):
+                sc = sum(1 for i, q in enumerate(qs) if ans.get(i) == q["answer"])
+                st.session_state["quiz_best"] = f"{sc}/{len(qs)}"
+                for i, q in enumerate(qs):
+                    if ans.get(i) == q["answer"]:
+                        t_out.success(f"Q{i + 1}: Correct! ({q['answer']})")
+                    else:
+                        t_out.error(f"Q{i + 1}: Correct answer: **{q['answer']}**")
+                t_out.info(f"🏆 Score: **{sc} / {len(qs)}**")
+        except Exception:
+            t_out.markdown(s_rep)
+    elif "Flashcards" in s_feat:
+        t_out.subheader("🗂️ Flashcards (Exportable to Anki CSV)")
+        try:
+            cards = json.loads(re.sub(r"```json|```", "", s_rep).strip())
+            for i, c in enumerate(cards):
+                t_out.expander(f"🃏 Card {i + 1}: {c['front']}").markdown(c["back"])
+        except Exception:
+            t_out.markdown(s_rep)
+    else:
+        t_out.markdown(s_rep)
+
+    if "chat_history" not in st.session_state:
+        st.session_state["chat_history"] = list()
+    for msg in st.session_state["chat_history"]:
+        t_chat.chat_message(msg["role"]).markdown(msg["content"])
+    doubt = t_chat.chat_input("Ask follow-up questions across any page of your PDF...")
+    if doubt:
+        st.session_state["chat_history"].append({"role": "user", "content": doubt})
+        t_chat.chat_message("user").markdown(doubt)
+        try:
+            rel_ctx = retrieve_top_chunks(doubt, st.session_state.get("rag_chunks", list()), top_k=4)
+            ans = t_chat.chat_message("assistant").write_stream(stream_openrouter(f"Cite page numbers like [Page X] when relevant.\nContext:\n{rel_ctx}\n\nQuestion: {doubt}", api_key))
+            st.session_state["chat_history"].append({"role": "assistant", "content": ans})
+        except Exception as e:
+            t_chat.error(f"Error: {e}")
+    st.markdown("</div>", unsafe_allow_html=True)
+
+# END_V3_0
