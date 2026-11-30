@@ -1,81 +1,85 @@
-# ✨ DocuMind AI — Intelligent Voice & Study Workspace
+# ✨ DocuMind AI v2.0 — Full-PDF RAG Study & Document Engine
 
-**Live App (Version 2.0):** https://documind-ai-hxdls3xqmypsehqfeacsyl.streamlit.app/
+[![Streamlit App](https://streamlit.io)](https://streamlit.app)
+![Python](https://shields.io)
+![Streamlit](https://shields.io)
+![OpenRouter](https://shields.io)
 
-DocuMind AI is an AI-powered study and document-analysis workspace built with **Python**, **Streamlit**, and the **OpenRouter API**. It transforms multi-page PDFs, lecture notes, and voice or text queries into structured revision guides, one-page cheat sheets, interactive flashcards, scored practice quizzes, and follow-up Q&A sessions.
+**DocuMind AI v2.0** is an AI-powered study workspace and document intelligence web application built with **Python** and **Streamlit**. It transforms multi-page PDFs, lecture notes, voice commands, and search topics into structured explanations, cheat sheets, interactive quizzes, flashcards, and exportable study documents.
 
----
-
-## 🚀 Project Evolution: Version 1.0 vs. Version 2.0
-
-This repository preserves both the initial MVP (**v1.0**) and the upgraded production release (**v2.0**) to demonstrate iterative product development:
-
-| Feature | Version 1.0 (`versions/app_v1.py`) | Version 2.0 (`app.py` — Live App) |
-| :--- | :--- | :--- |
-| **User Interface** | Standard single-column Streamlit layout | Custom Glassmorphism UI with central search bar & `Simple` / `Medium` / `Advanced` depth controls |
-| **Input Methods** | Basic text box or PDF upload | Browser **Voice Commands** (Web Speech API), central topic search, multi-page PDF parser, and long-notes input |
-| **Study Modes** | 3 static text outputs | **6 interactive modes**: Step-by-Step Explanation, Exam Revision Notes, 1-Page Cheat Sheet, Flip Flashcards, Scored 5-Question Quiz & Code Examples |
-| **Audio & Export** | Read on screen only | Built-in **Text-to-Speech Read Aloud**, one-click `.md` & `.txt` downloads, and context-aware **Follow-Up Q&A Chat** |
-| **Architecture & Quota** | Direct API call on every click | `@st.cache_data` response caching (zero duplicate token usage) + optional BYOK (Bring Your Own Key) sidebar |
+🔗 **Live Demo:** https://documind-ai-hxdls3xqmypsehqfeacsyl.streamlit.app/
 
 ---
 
-## 📂 Repository Structure
+## 🚀 Key Features
 
-```text
-documind-ai/
-├── app.py                 # Version 2.0 — Live production app (Voice, PDF, Flashcards, Quiz & Chat)
-├── versions/
-│   └── app_v1.py          # Version 1.0 — Initial MVP release for version comparison
-├── requirements.txt       # Python dependencies (streamlit, openrouter, pypdf, python-dotenv)
-└── README.md              # Project documentation & version history
-```
-
----
-
-## ✨ Key Features (Version 2.0)
-
-* **🎙️ Voice Command & Read Aloud:** Speak a topic or command directly into the search bar using the browser Web Speech API, or listen to generated study notes hands-free.
-* **📄 Multi-Page PDF & Notes Engine:** Extracts text from uploaded PDFs (`PyPDF`) or pasted lecture notes with live page count, word count, and estimated reading time badges.
-* **🎯 6 Targeted Study Generators:**
-  1. **Step-by-Step Explanation** tailored to `Simple`, `Medium`, or `Advanced` difficulty.
-  2. **Exam Revision Notes** with structured headings, key takeaways, and pros/cons.
-  3. **1-Page Quick Cheat Sheet** for rapid last-minute revision.
-  4. **Interactive Flashcards** with click-to-reveal Question & Answer cards.
-  5. **Interactive Scored Quiz** with 5 clickable MCQs, instant grading, progress bar, and answer explanations.
-  6. **Code & Real-World Examples** for technical and programming concepts.
-* **💬 Context-Aware Follow-Up Chat:** Ask follow-up doubts grounded directly in your uploaded PDF or searched topic.
-* **⬇️ Instant Exports & Quota Caching:** Download study guides as Markdown (`.md`) or plain text (`.txt`), backed by `@st.cache_data` to prevent redundant API calls.
+- **📚 Full-PDF Retrieval-Augmented Generation (RAG):**
+  - Parses entire multi-page PDF documents (`pypdf`) into overlapping text chunks with page metadata (`[Page X]`).
+  - Ranks chunks against user queries using a custom **TF-IDF / log-frequency relevance retriever** and generates page-cited answers.
+- **⚡ Real-Time Word-by-Word Streaming:**
+  - Streams LLM responses token-by-token (`stream=True` via OpenRouter) using `st.write_stream` for near-instant perceived latency.
+- **🔐 User Accounts & Persistent Study History:**
+  - Built-in **SQLite3** authentication with **PBKDF2-HMAC-SHA256** salted password hashing and parameterized SQL queries.
+  - Signed-in users can save generated study notes, reload previous sessions from the sidebar, delete individual records (`🗑️`), or clear all history (`🧹`).
+- **🎙️ Multimodal Inputs:**
+  - Supports keyword search, **Web Speech API** browser voice-to-text input, PDF file uploads, and raw pasted notes across 4 difficulty levels (*Beginner-Friendly*, *Intermediate*, *Expert*, *Exam Revision*).
+- **🎯 Interactive Study Modes & RAG Follow-Up Chat:**
+  - Generates **Step-by-Step Explanations**, **Exam Revision Notes**, **1-Page Cheat Sheets**, **Interactive Flip Flashcards**, **Scored 5-Question MCQs**, and context-grounded **Follow-Up Doubts** chat.
+- **📥 One-Click Multi-Format Export & Audio:**
+  - Exports study material directly to **PDF (`.pdf`)**, **Word Document (`.doc`)**, **Anki Flashcard Deck (`.csv`)**, **Markdown (`.md`)**, and **Plain Text (`.txt`)**, plus built-in browser Text-to-Speech (`🔊 Read Aloud`).
 
 ---
 
 ## 🛠️ Tech Stack
 
-* **Frontend & Framework:** Streamlit (Python) + Custom Glassmorphism CSS & Web Speech API
-* **AI Integration:** OpenRouter SDK (`openrouter/free` model routing)
-* **Document Processing:** `pypdf` for multi-page PDF text extraction
-* **Configuration & Security:** `python-dotenv` & Streamlit Cloud Secrets
+| Layer | Technology |
+| :--- | :--- |
+| **Frontend & UI** | Streamlit, Custom Glassmorphism CSS, HTML5 Web Speech & SpeechSynthesis APIs |
+| **LLM & RAG Engine** | OpenRouter API (`openrouter/free`), PyPDF, Custom Python Chunking & TF-IDF Retriever |
+| **Auth & Storage** | SQLite3 (`documind_users.db`), Python `hashlib` (`PBKDF2-HMAC-SHA256`) |
+| **Document Exporters** | Pure-Python PDF 1.4 Binary Builder, HTML-to-DOC Generator, CSV Writer |
 
 ---
 
-## 💻 Run Locally
+## 📂 Project Structure
+
+```text
+documind-ai/
+├── app.py               # Main Streamlit application (Auth, RAG engine, UI, Exporters)
+├── requirements.txt     # Python dependencies (streamlit, openrouter, pypdf, python-dotenv)
+└── README.md            # Project documentation
+```
+
+---
+
+## ⚙️ Run Locally
 
 1. **Clone the repository:**
    ```bash
    git clone https://github.com
    cd documind-ai
    ```
+
 2. **Install dependencies:**
    ```bash
    pip install -r requirements.txt
    ```
-3. **Add your OpenRouter API key** in a `.env` file:
-   ```env
-   OPENROUTER_API_KEY=your_openrouter_api_key_here
+
+3. **Configure your API key:**
+   Create `.streamlit/secrets.toml` (or `.env`) and add your free OpenRouter API key:
+   ```toml
+   OPENROUTER_API_KEY = "sk-or-v1-your-key-here"
    ```
-4. **Launch Version 2.0 (or Version 1.0):**
+
+4. **Launch the app:**
    ```bash
    streamlit run app.py
-   # Or run the initial MVP:
-   streamlit run versions/app_v1.py
    ```
+
+---
+
+## 🔮 Future Production Roadmap (v3.0 Enterprise Scale)
+- Migrate local SQLite storage to managed **PostgreSQL (Supabase)** + **pgvector** for persistent cloud vector search.
+- Add **OAuth 2.0 / OTP Email Verification** for verified user onboarding.
+- Implement async background workers for 500+ page textbook indexing.
+-
