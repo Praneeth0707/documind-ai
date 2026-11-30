@@ -204,8 +204,8 @@ def retrieve_top_chunks(query: str, chunks: list, top_k: int = 4) -> str:
         tf = Counter(words)
         score = sum(math.log1p(tf[w]) for w in q_tokens if w in tf)
         scored.append((score, idx, src, txt))
-    scored.sort(key=lambda x: (-x, x))
-    chosen = sorted(scored[:top_k], key=lambda x: x)
+    scored.sort(key=lambda x: (-x[0], x[1]))
+    chosen = sorted(scored[:top_k], key=lambda x: x[1])
     return "\n\n".join(f"[{src}] {txt}" for _, _, src, txt in chosen)
 
 def stream_openrouter(prompt: str, key: str):
