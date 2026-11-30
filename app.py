@@ -131,3 +131,82 @@ if top_generate_btn or bottom_generate_btn:
                     if "quiz" in ql or "mcq" in ql:
                         af = "🎯 5-Question Quiz"
                     elif "flashcard" in ql:
+                        af = "🗂️ Interactive Flashcards"
+                    elif "cheat sheet" in ql or "summary" in ql:
+                        af = "⚡ 1-Page Cheat Sheet"
+                if "Quiz" in af:
+                    prompt = f"Level: {level}. Create 5 MCQs on the text below. Return ONLY valid JSON list with keys question, options (4 choices), answer, explanation:\n\n{final_input[:6000]}"
+                elif "Flashcards" in af:
+                    prompt = f"Level: {level}. Create 6 flashcards on the text below. Return ONLY valid JSON list with keys front and back:\n\n{final_input[:6000]}"
+                else:
+                    prompt = f"Format: {af}\nLevel: {level}\nWrite clear, structured study notes:\n\n{final_input[:6000]}"
+                reply, tokens = call_openrouter_cached(prompt, api_key)
+                st.session_state["last_feature"] = af
+                st.session_state["last_reply"] = reply
+                st.session_state["last_tokens"] = tokens
+            except Exception as e:
+                st.error(f"Error: {e}")
+
+export_text = st.session_state.get("last_reply") or final_input
+if export_text:
+    d1, d2, d3, d4 = st.columns(4)
+    d1.download_button("📕 Download PDF", data=build_simple_pdf_bytes(export_text), file_name="documind_notes.pdf", mime="application/pdf", key="dl_pdf")
+    d2.download_button("📘 Download DOC", data=build_word_doc_bytes(export_text), file_name="documind_notes.doc", mime="application/msword", key="dl_doc")
+    d3.download_button("📝 Download MD", data=export_text, file_name="documind_notes.md", mime="text/markdown", key="dl_md")
+    d4.download_button("📄 Download TXT", data=export_text, file_name="documind_notes.txt", mime="text/plain", key="dl_txt")
+
+if "last_reply" in st.session_state:
+    st.markdown('<div class="glass-panel">', unsafe_allow_html=True)
+    t_out, t_chat = st.tabs(("✨ Generated Output", "💬 Follow-Up Doubts"))
+    s_feat = st.session_state["last_feature"]
+    s_rep = st.session_state["last_reply"]
+    speech = re.sub(r"[#*`{}]", " ", s_rep)[:2500].replace("\n", " ").replace("\r", " ")
+    with t_out:
+        components.html('<button onclick="togSpk()" id="spkBtn" style="padding:8px 18px;border-radius:12px;border:1px solid rgba(255,255,255,0.28);background:linear-gradient(135deg,#10b981,#0ea5e9);color:white;font-weight:700;font-family:Inter,sans-serif;font-size:13px;cursor:pointer;">🔊 Read Aloud</button><script>function togSpk(){const b=document.getElementById("spkBtn");if(window.speechSynthesis.speaking){window.speechSynthesis.cancel();b.innerText="🔊 Read Aloud";}else{const m=new SpeechSynthesisUtterance(' + json.dumps(speech) + ');m.onend=()=>{b.innerText="🔊 Read Aloud";};window.speechSynthesis.speak(m);b.innerText="⏹️ Stop";}}</script>', height=44)
+    if "Quiz" in s_feat:
+        t_out.subheader("🎯 Interactive Quiz")
+        try:
+            qs = json.loads(re.sub(r"```json|```", "", s_rep).strip())
+            ans = dict()
+            for i, q in enumerate(qs):
+                t_out.markdown(f"**Q{i + 1}. {q['question']}**")
+                ans[i] = t_out.radio(f"q_{i}", q["options"], index=None, key=f"qz_{i}", label_visibility="collapsed")
+            if t_out.button("✅ Submit Score"):
+                sc = sum(1 for i, q in enumerate(qs) if ans.get(i) == q["answer"])
+                for i, q in enumerate(qs):
+                    if ans.get(i) == q["answer"]:
+                        t_out.success(f"Q{i + 1}: Correct! ({q['answer']})")
+                    else:
+                        t_out.error(f"Q{i + 1}: Correct answer: **{q['answer']}**")
+                t_out.info(f"🏆 Score: **{sc} / {len(qs)}**")
+        except Exception:
+            t_out.markdown(s_rep)
+    elif "Flashcards" in s_feat:
+        t_out.subheader("🗂️ Flashcards")
+        try:
+            cards = json.loads(re.sub(r"```json|```", "", s_rep).strip())
+            for i, c in enumerate(cards):
+                t_out.expander(f"🃏 Card {i + 1}: {c['front']}").markdown(c["back"])
+        except Exception:
+            t_out.markdown(s_rep)
+    else:
+        t_out.markdown(s_rep)
+    t_out.caption(f"⚡ Tokens: {st.session_state['last_tokens']}")
+
+    if "chat_history" not in st.session_state:
+        st.session_state["chat_history"] = list()
+    for msg in st.session_state["chat_history"]:
+        t_chat.chat_message(msg["role"]).markdown(msg["content"])
+    doubt = t_chat.chat_input("Ask follow-up questions...")
+    if doubt:
+        st.session_state["chat_history"].append({"role": "user", "content": doubt})
+        t_chat.chat_message("user").markdown(doubt)
+        try:
+            ans, _ = call_openrouter_cached(f"Based on:\n{st.session_state['doc_content']}\n\nQuestion: {doubt}", api_key)
+            t_chat.chat_message("assistant").markdown(ans)
+            st.session_state["chat_history"].append({"role": "assistant", "content": ans})
+        except Exception as e:
+            t_chat.error(f"Error: {e}")
+    st.markdown("</div>", unsafe_allow_html=True)
+
+# END_V2_6
