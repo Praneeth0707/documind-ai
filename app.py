@@ -35,7 +35,6 @@ st.markdown(
         max-width: 1180px !important;
     }
 
-    /* Animated Aurora Dark Background */
     .stApp {
         background: radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.24) 0%, transparent 45%),
                     radial-gradient(circle at 85% 25%, rgba(6, 182, 212, 0.20) 0%, transparent 45%),
@@ -58,7 +57,6 @@ st.markdown(
         border-right: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    /* Hero Header */
     .hero-box {
         text-align: center;
         margin-bottom: 0.9rem;
@@ -103,7 +101,6 @@ st.markdown(
         margin-top: 4px;
     }
 
-    /* Frosted Glass Card */
     .glass-panel {
         background: rgba(255, 255, 255, 0.04);
         backdrop-filter: blur(18px);
@@ -116,7 +113,6 @@ st.markdown(
         margin-bottom: 1rem;
     }
 
-    /* Search Input & Textarea */
     .stTextInput input {
         background: rgba(15, 23, 42, 0.88) !important;
         border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
@@ -130,6 +126,14 @@ st.markdown(
         border: 1px solid rgba(255, 255, 255, 0.16) !important;
         border-radius: 14px !important;
         color: #f8fafc !important;
+    }
+
+    /* Highlighted PDF Upload Dropzone */
+    section[data-testid="stFileUploader"] {
+        background: rgba(15, 23, 42, 0.75) !important;
+        border: 1.5px dashed rgba(56, 189, 248, 0.55) !important;
+        border-radius: 14px !important;
+        padding: 0.6rem !important;
     }
 
     /* Glossy Shimmer & Lift Buttons */
@@ -196,7 +200,7 @@ with st.sidebar:
         placeholder="sk-or-v1-...",
         help="Uses shared free key by default (50 requests/day).",
     )
-    st.caption("Free key: [openrouter.ai/keys](https://openrouter.ai)")
+    st.caption("Free key: [openrouter.ai/keys](https://openrouter.ai/keys)")
     if st.button("🔄 Clear All"):
         for k in ["last_feature", "last_reply", "last_tokens", "doc_content", "chat_history"]:
             st.session_state.pop(k, None)
@@ -233,13 +237,13 @@ def call_openrouter_cached(prompt: str, key: str):
             model="openrouter/free",
             messages=[{"role": "user", "content": prompt}],
         )
-    text = response.choices.message.content
+    text = response.choices[0].message.content
     tokens = response.usage.total_tokens if response.usage else 0
     return text, tokens
 
 
 # ==============================================================================
-# 1. TOP SEARCH BAR + BROWSER VOICE COMMAND BUTTON (Always Visible!)
+# 1. TOP SEARCH BAR + BROWSER VOICE COMMAND BUTTON
 # ==============================================================================
 st.markdown('<div class="glass-panel">', unsafe_allow_html=True)
 
@@ -253,9 +257,7 @@ with s_col:
     )
 
 with v_col:
-    # Browser Web Speech API Voice Command Widget (Fills the search box & triggers Enter!)
-    components.html(
-        """
+    voice_html = """
         <div style="display:flex;align-items:center;gap:8px;height:44px;">
             <button id="micBtn" onclick="startVoice()" style="
                 width:100%;height:44px;border-radius:14px;border:1px solid rgba(56,189,248,0.5);
