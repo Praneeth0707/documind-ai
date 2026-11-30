@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 from openrouter import OpenRouter
 from pypdf import PdfReader
 
-st.set_page_config(page_title="DocuMind AI v2.4 | Voice & Study Workspace", page_icon="✨", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="DocuMind AI v2.5 | Voice & Study Workspace", page_icon="✨", layout="wide", initial_sidebar_state="collapsed")
 load_dotenv()
 
 default_api_key = os.getenv("OPENROUTER_API_KEY") or st.secrets.get("OPENROUTER_API_KEY", "")
@@ -46,20 +46,18 @@ css_block = (
 )
 st.markdown(css_block, unsafe_allow_html=True)
 
-with st.sidebar:
-    st.markdown("#### ⚙️ API & Reset")
-    custom_key = st.text_input("Optional: OpenRouter Key", type="password", placeholder="sk-or-v1-...")
-    st.caption("Free key: [openrouter.ai/keys](https://openrouter.ai)")
-    if st.button("🔄 Clear All"):
-        for k in ("last_feature", "last_reply", "last_tokens", "doc_content", "chat_history"):
-            st.session_state.pop(k, None)
-        st.rerun()
+st.sidebar.markdown("#### ⚙️ API & Reset")
+custom_key = st.sidebar.text_input("Optional: OpenRouter Key", type="password", placeholder="sk-or-v1-...")
+st.sidebar.caption("Free key: [openrouter.ai/keys](https://openrouter.ai)")
+if st.sidebar.button("🔄 Clear All"):
+    st.session_state.clear()
+    st.rerun()
 
 api_key = custom_key.strip() if custom_key.strip() else default_api_key
 
 st.markdown(
-    '<div class="hero-box"><span class="v2-tag">✨ VERSION 2.4 • CLEAN & VERIFIED</span>'
-    '<h1 class="hero-title">DocuMind AI v2.4</h1>'
+    '<div class="hero-box"><span class="v2-tag">✨ VERSION 2.5 • ZERO-INDENTATION EDITION</span>'
+    '<h1 class="hero-title">DocuMind AI v2.5</h1>'
     '<p class="hero-sub">Search, speak, upload PDFs, paste long notes, generate study materials, and download in PDF or DOC.</p></div>',
     unsafe_allow_html=True,
 )
@@ -67,8 +65,8 @@ st.markdown(
 
 @st.cache_data(show_spinner=False, ttl=3600)
 def call_openrouter_cached(prompt: str, key: str):
-    with OpenRouter(api_key=key) as client:
-        response = client.chat.send(model="openrouter/free", messages=list(({"role": "user", "content": prompt},)))
+    client = OpenRouter(api_key=key)
+    response = client.chat.send(model="openrouter/free", messages=list(({"role": "user", "content": prompt},)))
     first_choice = next(iter(response.choices))
     return first_choice.message.content, (response.usage.total_tokens if response.usage else 0)
 
@@ -78,7 +76,7 @@ def build_word_doc_bytes(markdown_text: str) -> bytes:
     doc_html = (
         "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>"
         "<head><meta charset='utf-8'></head><body style='font-family:Calibri,Arial;font-size:12pt;line-height:1.6;'>"
-        f"<h2>DocuMind AI v2.4 — Study Notes</h2><hr><div>{escaped}</div></body></html>"
+        f"<h2>DocuMind AI v2.5 — Study Notes</h2><hr><div>{escaped}</div></body></html>"
     )
     return doc_html.encode("utf-8")
 
@@ -132,45 +130,50 @@ def build_simple_pdf_bytes(text: str) -> bytes:
 
 
 c1, c2, c3, c4 = st.columns((2.1, 1.05, 0.85, 0.85))
-with c1:
-    search_query = st.text_input("Search", placeholder="🔍 Ask or search (e.g., 'Help me with Python')...", label_visibility="collapsed")
-with c2:
-    level = st.selectbox("Depth", ("🟢 Beginner-Friendly (Simple)", "🟡 Intermediate (Medium)", "🔴 Expert / Deep-Dive (Hard)", "⚡ Exam Revision (Concise)"), label_visibility="collapsed")
+search_query = c1.text_input("Search", placeholder="🔍 Ask or search (e.g., 'Help me with Python')...", label_visibility="collapsed")
+level = c2.selectbox("Depth", ("🟢 Beginner-Friendly (Simple)", "🟡 Intermediate (Medium)", "🔴 Expert / Deep-Dive (Hard)", "⚡ Exam Revision (Concise)"), label_visibility="collapsed")
+voice_widget = (
+    '<button id="micBtn" onclick="startVoice()" style="width:100%;height:40px;border-radius:12px;'
+    'border:1px solid rgba(56,189,248,0.55);background:linear-gradient(135deg,#0ea5e9,#6366f1);'
+    'color:white;font-weight:700;font-family:Inter,sans-serif;font-size:13px;cursor:pointer;">🎙️ Voice</button>'
+    '<script>function startVoice(){const b=document.getElementById("micBtn");const SR=window.SpeechRecognition||window.webkitSpeechRecognition;'
+    'if(!SR){b.innerText="Chrome/Edge";return;}const r=new SR();r.lang="en-IN";b.innerText="🔴 Listening";'
+    'r.onresult=function(e){const t=e.results.item(0).item(0).transcript;b.innerText="✅ Done";'
+    'const ins=window.parent.document.querySelectorAll("input[type=text]");if(ins.length>0){const el=ins.item(0);'
+    'const s=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,"value").set;s.call(el,t);el.dispatchEvent(new Event("input",{bubbles:true}));}'
+    'setTimeout(()=>{b.innerText="🎙️ Voice";},1500);};r.onerror=function(){b.innerText="🎙️ Retry";};r.start();}</script>'
+)
 with c3:
-    voice_widget = (
-        '<button id="micBtn" onclick="startVoice()" style="width:100%;height:40px;border-radius:12px;'
-        'border:1px solid rgba(56,189,248,0.55);background:linear-gradient(135deg,#0ea5e9,#6366f1);'
-        'color:white;font-weight:700;font-family:Inter,sans-serif;font-size:13px;cursor:pointer;">🎙️ Voice</button>'
-        '<script>function startVoice(){const b=document.getElementById("micBtn");const SR=window.SpeechRecognition||window.webkitSpeechRecognition;'
-        'if(!SR){b.innerText="Chrome/Edge";return;}const r=new SR();r.lang="en-IN";b.innerText="🔴 Listening";'
-        'r.onresult=function(e){const t=e.results.item(0).item(0).transcript;b.innerText="✅ Done";'
-        'const ins=window.parent.document.querySelectorAll("input[type=text]");if(ins.length>0){const el=ins.item(0);'
-        'const s=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,"value").set;s.call(el,t);el.dispatchEvent(new Event("input",{bubbles:true}));}'
-        'setTimeout(()=>{b.innerText="🎙️ Voice";},1500);};r.onerror=function(){b.innerText="🎙️ Retry";};r.start();}</script>'
-    )
     components.html(voice_widget, height=44)
-with c4:
-    top_generate_btn = st.button("✨ Generate", key="top_gen_btn")
+top_generate_btn = c4.button("✨ Generate", key="top_gen_btn")
 
 col_pdf, col_txt, col_fmt = st.columns((1.1, 1.2, 0.9))
 pdf_text = ""
 page_count = 0
 
-with col_pdf:
-    st.markdown("**📄 Add PDF File**")
-    uploaded_pdf = st.file_uploader("Add PDF File", type=("pdf",), label_visibility="collapsed")
-    if uploaded_pdf is not None:
-        reader = PdfReader(uploaded_pdf)
-        page_count = len(reader.pages)
-        for pg in reader.pages:
-            pdf_text += pg.extract_text() or ""
-        if pdf_text.strip():
-            st.success(f"✅ {uploaded_pdf.name} ({page_count}p)")
-        else:
-            st.warning("⚠️ Scanned PDF (no selectable text).")
+col_pdf.markdown("**📄 Add PDF File**")
+uploaded_pdf = col_pdf.file_uploader("Add PDF File", type=("pdf",), label_visibility="collapsed")
+if uploaded_pdf is not None:
+    reader = PdfReader(uploaded_pdf)
+    page_count = len(reader.pages)
+    for pg in reader.pages:
+        pdf_text += pg.extract_text() or ""
+    if pdf_text.strip():
+        col_pdf.success(f"✅ {uploaded_pdf.name} ({page_count}p)")
+    else:
+        col_pdf.warning("⚠️ Scanned PDF (no selectable text).")
 
-with col_txt:
-    st.markdown("**📝 Paste Long Notes / Syllabus**")
-    pasted_notes = st.text_area("Notes", height=95, placeholder="Paste lecture notes or syllabus paragraphs...", label_visibility="collapsed")
+col_txt.markdown("**📝 Paste Long Notes / Syllabus**")
+pasted_notes = col_txt.text_area("Notes", height=95, placeholder="Paste lecture notes or syllabus paragraphs...", label_visibility="collapsed")
 
-with col_fmt:
+col_fmt.markdown("**📚 Output Type & Action**")
+feature = col_fmt.selectbox(
+    "Format",
+    (
+        "📖 Step-by-Step Explanation",
+        "📝 Exam Revision Notes",
+        "⚡ 1-Page Quick Cheat Sheet",
+        "🗂️ Interactive Flashcards",
+        "🎯 5-Question Scored Quiz",
+        "💻 Code & Examples",
+    ),
