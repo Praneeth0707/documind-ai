@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 from openrouter import OpenRouter
 from pypdf import PdfReader
 
-st.set_page_config(page_title="DocuMind AI v2.8", page_icon="✨", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="DocuMind AI v2.0", page_icon="✨", layout="wide", initial_sidebar_state="collapsed")
 load_dotenv()
 default_api_key = os.getenv("OPENROUTER_API_KEY") or st.secrets.get("OPENROUTER_API_KEY", "")
 
@@ -23,7 +23,7 @@ if st.sidebar.button("🔄 Clear All"):
 
 api_key = custom_key.strip() if custom_key.strip() else default_api_key
 
-st.markdown('<div class="hero-box"><span class="v2-tag">✨ VERSION 2.8 • CLEAN MINIMAL WORKSPACE</span><h1 class="hero-title">DocuMind AI v2.8</h1><p class="hero-sub">Search, speak, add PDF files, paste notes, generate study materials, and export in one click.</p></div>', unsafe_allow_html=True)
+st.markdown('<div class="hero-box"><span class="v2-tag">✨ VERSION 2.0 • CLEAN MINIMAL WORKSPACE</span><h1 class="hero-title">DocuMind AI v2.8</h1><p class="hero-sub">Search, speak, add PDF files, paste notes, generate study materials, and export in one click.</p></div>', unsafe_allow_html=True)
 
 @st.cache_data(show_spinner=False, ttl=3600)
 def call_openrouter_cached(prompt: str, key: str):
