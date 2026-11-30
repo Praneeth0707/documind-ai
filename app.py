@@ -24,41 +24,31 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# ==============================================================================
-# CUSTOM STYLING: GLOSSY GLASSMORPHISM + TOP-TO-BOTTOM SLIDE & GLOW ANIMATIONS
-# ==============================================================================
 st.markdown(
     "<style>"
     "@import url('https://googleapis.com');"
-    "@keyframes slideDownIn { from { opacity: 0.2; transform: translateY(-14px); } to { opacity: 1; transform: translateY(0); } }"
-    "@keyframes glowPulse { 0%, 100% { box-shadow: 0 0 12px rgba(56, 189, 248, 0.35); } 50% { box-shadow: 0 0 24px rgba(129, 140, 248, 0.65); } }"
+    "@keyframes slideDown { from { opacity: 0.3; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }"
     "html, body, [class*='css'] { font-family: 'Inter', sans-serif; }"
-    "header[data-testid='stHeader'] { background: transparent !important; height: 2.1rem !important; }"
-    ".block-container { padding-top: 0.6rem !important; padding-bottom: 2rem !important; max-width: 1180px !important; opacity: 1 !important; }"
-    ".stApp { background: radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.26) 0%, transparent 45%), radial-gradient(circle at 85% 25%, rgba(6, 182, 212, 0.22) 0%, transparent 45%), linear-gradient(135deg, #070b19 0%, #0d1326 55%, #080d1c 100%); color: #f1f5f9; }"
-    "section[data-testid='stSidebar'] { width: 245px !important; min-width: 245px !important; background: rgba(13, 19, 38, 0.94) !important; backdrop-filter: blur(20px) !important; border-right: 1px solid rgba(255, 255, 255, 0.10); }"
-    ".hero-box { text-align: center; margin-bottom: 0.8rem; padding-top: 0.2rem; animation: slideDownIn 0.45s ease-out; }"
-    ".v2-tag { display: inline-block; padding: 4px 14px; border-radius: 999px; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.50); color: #6ee7b7; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.6px; margin-bottom: 5px; }"
-    ".hero-title { font-size: 2.25rem; font-weight: 800; background: linear-gradient(90deg, #ffffff 0%, #a5b4fc 50%, #38bdf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0; line-height: 1.15; }"
-    ".hero-sub { color: #94a3b8; font-size: 0.93rem; margin-top: 4px; margin-bottom: 0.6rem; }"
-    ".glass-panel { background: rgba(255, 255, 255, 0.045); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 18px; padding: 1.2rem 1.4rem; box-shadow: 0 14px 38px rgba(0, 0, 0, 0.42); margin-bottom: 1rem; animation: slideDownIn 0.4s ease-out; }"
-    ".stTextInput input { background: rgba(15, 23, 42, 0.90) !important; border: 1.5px solid rgba(56, 189, 248, 0.48) !important; border-radius: 14px !important; color: #ffffff !important; font-size: 0.98rem !important; padding: 0.68rem 1rem !important; transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important; }"
-    ".stTextInput input:focus { transform: translateY(3px) scale(1.01) !important; border-color: #38bdf8 !important; animation: glowPulse 1.8s infinite !important; }"
-    ".stTextArea textarea, div[data-baseweb='select'] > div { background: rgba(15, 23, 42, 0.85) !important; border: 1px solid rgba(56, 189, 248, 0.36) !important; border-radius: 14px !important; color: #f8fafc !important; transition: all 0.25s ease !important; }"
-    ".stTextArea textarea:focus, div[data-baseweb='select'] > div:hover { border-color: #38bdf8 !important; transform: translateY(2px) !important; box-shadow: 0 8px 22px rgba(56, 189, 248, 0.24) !important; }"
-    "div[data-baseweb='popover'] { animation: slideDownIn 0.25s ease-out !important; }"
-    "section[data-testid='stFileUploader'] { background: rgba(15, 23, 42, 0.80) !important; border: 1.5px dashed rgba(56, 189, 248, 0.55) !important; border-radius: 14px !important; padding: 0.6rem !important; transition: all 0.25s ease !important; }"
-    "section[data-testid='stFileUploader']:hover { border-color: #38bdf8 !important; background: rgba(30, 41, 59, 0.88) !important; }"
-    "div.stButton > button, div.stDownloadButton > button { background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 50%, #7c3aed 100%) !important; color: #ffffff !important; font-weight: 700 !important; font-size: 0.94rem !important; padding: 0.65rem 1.2rem !important; border-radius: 14px !important; border: 1px solid rgba(255, 255, 255, 0.30) !important; box-shadow: 0 8px 22px rgba(79, 70, 229, 0.42) !important; transition: all 0.25s ease !important; width: 100%; }"
-    "div.stButton > button:hover, div.stDownloadButton > button:hover { transform: translateY(-2px) !important; box-shadow: 0 12px 28px rgba(14, 165, 233, 0.60) !important; }"
-    ".stat-pill { display: inline-block; background: rgba(99, 102, 241, 0.18); border: 1px solid rgba(129, 140, 248, 0.36); border-radius: 10px; padding: 4px 12px; font-size: 0.82rem; color: #c7d2fe; font-weight: 600; margin-right: 6px; margin-top: 6px; }"
+    "header[data-testid='stHeader'] { background: transparent !important; height: 2rem !important; }"
+    ".block-container { padding-top: 0.6rem !important; max-width: 1160px !important; }"
+    ".stApp { background: linear-gradient(135deg, #070b19 0%, #0d1326 55%, #080d1c 100%); color: #f1f5f9; }"
+    "section[data-testid='stSidebar'] { width: 240px !important; min-width: 240px !important; background: rgba(13, 19, 38, 0.95) !important; }"
+    ".hero-box { text-align: center; margin-bottom: 0.8rem; animation: slideDown 0.4s ease-out; }"
+    ".v2-tag { display: inline-block; padding: 4px 14px; border-radius: 999px; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.5); color: #6ee7b7; font-size: 0.76rem; font-weight: 700; margin-bottom: 4px; }"
+    ".hero-title { font-size: 2.2rem; font-weight: 800; background: linear-gradient(90deg, #ffffff 0%, #a5b4fc 50%, #38bdf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0; }"
+    ".hero-sub { color: #94a3b8; font-size: 0.92rem; margin-top: 4px; }"
+    ".glass-panel { background: rgba(255, 255, 255, 0.04); backdrop-filter: blur(18px); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 18px; padding: 1.2rem; margin-top: 0.8rem; animation: slideDown 0.4s ease-out; }"
+    ".stTextInput input { background: rgba(15, 23, 42, 0.9) !important; border: 1.5px solid rgba(56, 189, 248, 0.5) !important; border-radius: 14px !important; color: #ffffff !important; transition: transform 0.25s ease !important; }"
+    ".stTextInput input:focus { transform: translateY(3px) !important; border-color: #38bdf8 !important; box-shadow: 0 0 18px rgba(56, 189, 248, 0.45) !important; }"
+    ".stTextArea textarea, div[data-baseweb='select'] > div { background: rgba(15, 23, 42, 0.85) !important; border: 1px solid rgba(56, 189, 248, 0.35) !important; border-radius: 14px !important; color: #f8fafc !important; }"
+    "section[data-testid='stFileUploader'] { background: rgba(15, 23, 42, 0.8) !important; border: 1.5px dashed rgba(56, 189, 248, 0.55) !important; border-radius: 14px !important; padding: 0.5rem !important; }"
+    "div.stButton > button, div.stDownloadButton > button { background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 50%, #7c3aed 100%) !important; color: #ffffff !important; font-weight: 700 !important; border-radius: 14px !important; border: 1px solid rgba(255, 255, 255, 0.28) !important; width: 100%; transition: transform 0.2s ease !important; }"
+    "div.stButton > button:hover, div.stDownloadButton > button:hover { transform: translateY(-2px) !important; }"
+    ".stat-pill { display: inline-block; background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(129, 140, 248, 0.38); border-radius: 10px; padding: 4px 12px; font-size: 0.82rem; color: #c7d2fe; font-weight: 600; margin-right: 6px; margin-top: 6px; }"
     "</style>",
     unsafe_allow_html=True,
 )
 
-# ==============================================================================
-# COMPACT SIDEBAR: API & RESET
-# ==============================================================================
 with st.sidebar:
     st.markdown("#### ⚙️ API & Reset")
     custom_key = st.text_input("Optional: OpenRouter Key", type="password", placeholder="sk-or-v1-...")
@@ -70,9 +60,6 @@ with st.sidebar:
 
 api_key = custom_key.strip() if custom_key.strip() else default_api_key
 
-# ==============================================================================
-# CLEAN HERO HEADER (VERSION 2.0 BADGE + NO GLOSSY DIVIDER LINE)
-# ==============================================================================
 st.markdown(
     '<div class="hero-box">'
     '<span class="v2-tag">✨ VERSION 2.0 • LIVE STUDY ENGINE</span>'
@@ -82,13 +69,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-if not api_key:
-    st.warning("⚠️ API Key not detected in Secrets yet. Paste your OpenRouter key in the top-left `>>` sidebar to generate!")
 
-
-# ==============================================================================
-# HELPER FUNCTIONS (CACHED LLM + WORD DOC & PDF GENERATORS)
-# ==============================================================================
 @st.cache_data(show_spinner=False, ttl=3600)
 def call_openrouter_cached(prompt: str, key: str):
     with OpenRouter(api_key=key) as client:
@@ -97,63 +78,104 @@ def call_openrouter_cached(prompt: str, key: str):
             messages=list(({"role": "user", "content": prompt},)),
         )
     first_choice = next(iter(response.choices))
-    text = first_choice.message.content
-    tokens = response.usage.total_tokens if response.usage else 0
-    return text, tokens
+    return first_choice.message.content, (response.usage.total_tokens if response.usage else 0)
 
 
 def build_word_doc_bytes(markdown_text: str) -> bytes:
     escaped = html.escape(markdown_text).replace("\n", "<br>")
     doc_html = (
-        "<html xmlns:o='urn:schemas-microsoft-com:office:office' "
-        "xmlns:w='urn:schemas-microsoft-com:office:word' "
-        "xmlns='http://w3.org'>"
-        "<head><meta charset='utf-8'><title>DocuMind AI Notes</title></head>"
-        "<body style='font-family:Calibri,Arial,sans-serif;font-size:12pt;line-height:1.5;'>"
-        "<h2>DocuMind AI v2.0 — Study Notes</h2><hr>"
-        f"<div>{escaped}</div></body></html>"
+        "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>"
+        "<head><meta charset='utf-8'></head><body style='font-family:Calibri,Arial;font-size:12pt;'>"
+        f"<h2>DocuMind AI v2.0 — Study Notes</h2><hr><div>{escaped}</div></body></html>"
     )
     return doc_html.encode("utf-8")
 
 
 def build_simple_pdf_bytes(text: str) -> bytes:
-    clean = re.sub(r"[#*`]", "", text)
-    clean = clean.encode("latin-1", "replace").decode("latin-1")
-    raw_lines = list()
-    for paragraph in clean.splitlines():
-        if not paragraph.strip():
-            raw_lines.append("")
-            continue
-        while len(paragraph) > 85:
-            split_at = paragraph.rfind(" ", 0, 85)
-            if split_at == -1:
-                split_at = 85
-            raw_lines.append(paragraph[:split_at])
-            paragraph = paragraph[split_at:].lstrip()
-        raw_lines.append(paragraph)
+    clean = re.sub(r"[#*`]", "", text).encode("latin-1", "replace").decode("latin-1")
+    lines = list()
+    for p in clean.splitlines():
+        while len(p) > 85:
+            idx = p.rfind(" ", 0, 85)
+            idx = 85 if idx == -1 else idx
+            lines.append(p[:idx])
+            p = p[idx:].lstrip()
+        lines.append(p)
+    pages = list(lines[i : i + 45] for i in range(0, max(1, len(lines)), 45))
+    objs = list()
 
-    pages = list(raw_lines[i : i + 45] for i in range(0, max(1, len(raw_lines)), 45))
-    objects = list()
+    def add(s: str) -> int:
+        objs.append(s)
+        return len(objs)
 
-    def add_obj(content: str) -> int:
-        objects.append(content)
-        return len(objects)
+    cat_id = add("<< /Type /Catalog /Pages 2 0 R >>")
+    pages_id = add("")
+    font_id = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
+    p_refs = list()
+    for pg in pages:
+        cmds = list(("BT", "/F1 11 Tf", "50 750 Td", "15 TL"))
+        for ln in pg:
+            safe = ln.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+            cmds.append(f"({safe}) Tj T*")
+        cmds.append("ET")
+        data = "\n".join(cmds)
+        c_id = add(f"<< /Length {len(data)} >>\nstream\n{data}\nendstream")
+        p_id = add(f"<< /Type /Page /Parent {pages_id} 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 {font_id} 0 R >> >> /Contents {c_id} 0 R >>")
+        p_refs.append(f"{p_id} 0 R")
+    objs[pages_id - 1] = f"<< /Type /Pages /Kids [{' '.join(p_refs)}] /Count {len(p_refs)} >>"
+    out = list(("%PDF-1.4\n",))
+    offs = list((0,))
+    for i, o in enumerate(objs, 1):
+        offs.append(sum(len(x.encode("latin-1")) for x in out))
+        out.append(f"{i} 0 obj\n{o}\nendobj\n")
+    xref = sum(len(x.encode("latin-1")) for x in out)
+    out.append(f"xref\n0 {len(objs) + 1}\n0000000000 65535 f \n")
+    for off in offs[1:]:
+        out.append(f"{off:010d} 00000 n \n")
+    out.append(f"trailer\n<< /Size {len(objs) + 1} /Root {cat_id} 0 R >>\nstartxref\n{xref}\n%%EOF")
+    return "".join(out).encode("latin-1")
 
-    catalog_id = add_obj("<< /Type /Catalog /Pages 2 0 R >>")
-    pages_id = add_obj("")
-    font_id = add_obj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
 
-    page_ids = list()
-    for page_lines in pages:
-        stream_cmds = list(("BT", "/F1 11 Tf", "50 750 Td", "15 TL"))
-        for line in page_lines:
-            safe_line = line.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
-            stream_cmds.append(f"({safe_line}) Tj T*")
-        stream_cmds.append("ET")
-        stream_data = "\n".join(stream_cmds)
-        content_id = add_obj(f"<< /Length {len(stream_data)} >>\nstream\n{stream_data}\nendstream")
-        p_id = add_obj(
-            f"<< /Type /Page /Parent {pages_id} 0 R /MediaBox [0 0 612 792] "
-            f"/Resources << /Font << /F1 {font_id} 0 R >> >> /Contents {content_id} 0 R >>"
-        )
-        page_ids.append(f"{p_id} 0 R")
+# ==============================================================================
+# 1. SEARCH BAR + EDGE ARROW LEVEL DROPDOWN + VOICE SEARCH
+# ==============================================================================
+c1, c2, c3 = st.columns(3)
+with c1:
+    search_query = st.text_input("Search", placeholder="🔍 Search topic or command (e.g., 'Quiz on Python')...", label_visibility="collapsed")
+with c2:
+    level = st.selectbox(
+        "Level",
+        ("🟢 Beginner-Friendly (Simple)", "🟡 Intermediate (Medium)", "🔴 Expert / Deep-Dive (Hard)", "⚡ Exam Revision (Concise)"),
+        label_visibility="collapsed",
+    )
+with c3:
+    voice_html = (
+        '<button id="micBtn" onclick="startVoice()" style="width:100%;height:40px;border-radius:14px;'
+        'border:1px solid rgba(56,189,248,0.5);background:linear-gradient(135deg,#0ea5e9,#6366f1);'
+        'color:white;font-weight:700;font-family:Inter,sans-serif;font-size:13.5px;cursor:pointer;">'
+        '🎙️ Voice Search</button>'
+        '<script>function startVoice(){const b=document.getElementById("micBtn");'
+        'const SR=window.SpeechRecognition||window.webkitSpeechRecognition;'
+        'if(!SR){b.innerText="Use Chrome/Edge";return;}const r=new SR();r.lang="en-IN";'
+        'b.innerText="🔴 Listening...";r.onresult=function(e){const t=e.results.item(0).item(0).transcript;'
+        'b.innerText="✅ Heard!";const inp=window.parent.document.querySelectorAll("input[type=text]");'
+        'if(inp.length>0){const el=inp.item(0);const s=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,"value").set;'
+        's.call(el,t);el.dispatchEvent(new Event("input",{bubbles:true}));}'
+        'setTimeout(()=>{b.innerText="🎙️ Voice Search";},1800);};r.onerror=function(){b.innerText="🎙️ Try Again";};r.start();}</script>'
+    )
+    components.html(voice_html, height=44)
+
+# ==============================================================================
+# 2. PDF UPLOADER & PASTE LONG NOTES
+# ==============================================================================
+col_pdf, col_txt = st.columns(2)
+pdf_text = ""
+page_count = 0
+
+with col_pdf:
+    st.markdown("##### 📄 Upload PDF Document")
+    uploaded_pdf = st.file_uploader("Upload PDF", type=("pdf",), label_visibility="collapsed")
+    if uploaded_pdf is not None:
+        try:
+            reader = PdfReader(uploaded_pdf)
+            page_count = len(reader.pages)
