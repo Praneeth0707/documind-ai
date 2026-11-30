@@ -1,42 +1,180 @@
 import csv
+import hashlib
 import html
 import io
 import json
 import math
 import os
 import re
+import sqlite3
 from collections import Counter
+from datetime import datetime
 import streamlit as st
 import streamlit.components.v1 as components
 from dotenv import load_dotenv
 from openrouter import OpenRouter
 from pypdf import PdfReader
 
-st.set_page_config(page_title="DocuMind AI v3.0 | RAG Study Engine", page_icon="✨", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="DocuMind AI v2.0 | Intelligent Study Engine", page_icon="✨", layout="wide", initial_sidebar_state="collapsed")
 load_dotenv()
 default_api_key = os.getenv("OPENROUTER_API_KEY") or st.secrets.get("OPENROUTER_API_KEY", "")
 
-st.markdown("<style>@import url('https://googleapis.com');html,body,[class*='css']{font-family:'Inter',sans-serif;}header[data-testid='stHeader']{background:transparent!important;height:2rem!important;}.block-container{padding-top:0.5rem!important;padding-bottom:2rem!important;max-width:1150px!important;}.stApp{background:radial-gradient(circle at 15% 15%,rgba(99,102,241,0.26) 0%,transparent 45%),radial-gradient(circle at 85% 25%,rgba(6,182,212,0.22) 0%,transparent 45%),linear-gradient(135deg,#070b19 0%,#0d1326 55%,#080d1c 100%);color:#f1f5f9;}section[data-testid='stSidebar']{width:255px!important;min-width:255px!important;background:rgba(13,19,38,0.95)!important;}.hero-box{text-align:center;margin-bottom:0.8rem;}.v2-tag{display:inline-block;padding:3px 13px;border-radius:999px;background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.50);color:#6ee7b7;font-size:0.75rem;font-weight:700;margin-bottom:4px;}.hero-title{font-size:2.1rem;font-weight:800;background:linear-gradient(90deg,#ffffff 0%,#a5b4fc 50%,#38bdf8 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:0;}.hero-sub{color:#94a3b8;font-size:0.9rem;margin-top:3px;}.glass-panel{background:rgba(255,255,255,0.045);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:1.15rem;margin-top:0.85rem;}.stTextInput input,.stTextArea textarea,div[data-baseweb='select']>div{background:rgba(15,23,42,0.88)!important;border:1px solid rgba(56,189,248,0.42)!important;border-radius:12px!important;color:#ffffff!important;}section[data-testid='stFileUploader']{background:rgba(15,23,42,0.80)!important;border:1.5px dashed rgba(56,189,248,0.55)!important;border-radius:12px!important;padding:0.4rem!important;}div.stButton>button,div.stDownloadButton>button{background:linear-gradient(135deg,#4f46e5 0%,#0ea5e9 50%,#7c3aed 100%)!important;color:#ffffff!important;font-weight:700!important;border-radius:12px!important;border:1px solid rgba(255,255,255,0.30)!important;width:100%;height:42px;}.stat-pill{display:inline-block;background:rgba(99,102,241,0.18);border:1px solid rgba(129,140,248,0.36);border-radius:8px;padding:3px 10px;font-size:0.8rem;color:#c7d2fe;font-weight:600;margin-right:6px;margin-top:4px;}</style>", unsafe_allow_html=True)
+st.markdown("""
+<style>
+@import url('https://googleapis.com');
+html, body, [class*='css'] { font-family: 'Inter', sans-serif; }
+header[data-testid='stHeader'] { background: transparent !important; height: 2rem !important; }
+.block-container { padding-top: 0.5rem !important; padding-bottom: 2rem !important; max-width: 1150px !important; }
+.stApp {
+    background: radial-gradient(circle at 15% 15%, rgba(99,102,241,0.26) 0%, transparent 45%),
+                radial-gradient(circle at 85% 25%, rgba(6,182,212,0.22) 0%, transparent 45%),
+                linear-gradient(135deg, #070b19 0%, #0d1326 55%, #080d1c 100%);
+    color: #f1f5f9;
+}
+section[data-testid='stSidebar'] { width: 280px !important; min-width: 280px !important; background: rgba(13,19,38,0.96) !important; }
+.hero-box { text-align: center; margin-bottom: 0.8rem; }
+.v2-tag { display: inline-block; padding: 3px 13px; border-radius: 999px; background: rgba(16,185,129,0.18); border: 1px solid rgba(16,185,129,0.50); color: #6ee7b7; font-size: 0.75rem; font-weight: 700; margin-bottom: 4px; }
+.hero-title { font-size: 2.15rem; font-weight: 800; background: linear-gradient(90deg, #ffffff 0%, #a5b4fc 50%, #38bdf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0; }
+.hero-sub { color: #94a3b8; font-size: 0.9rem; margin-top: 3px; }
+.glass-panel { background: rgba(255,255,255,0.045); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 1.15rem; margin-top: 0.85rem; }
+.stTextInput input, .stTextArea textarea, div[data-baseweb='select'] > div { background: rgba(15,23,42,0.88) !important; border: 1px solid rgba(56,189,248,0.42) !important; border-radius: 12px !important; color: #ffffff !important; }
+section[data-testid='stFileUploader'] { background: rgba(15,23,42,0.80) !important; border: 1.5px dashed rgba(56,189,248,0.55) !important; border-radius: 12px !important; padding: 0.4rem !important; }
+div.stButton > button, div.stDownloadButton > button { background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 50%, #7c3aed 100%) !important; color: #ffffff !important; font-weight: 700 !important; border-radius: 12px !important; border: 1px solid rgba(255,255,255,0.30) !important; width: 100%; height: 42px; }
+.stat-pill { display: inline-block; background: rgba(99,102,241,0.18); border: 1px solid rgba(129,140,248,0.36); border-radius: 8px; padding: 3px 10px; font-size: 0.8rem; color: #c7d2fe; font-weight: 600; margin-right: 6px; margin-top: 4px; }
+</style>
+""", unsafe_allow_html=True)
 
+DB_PATH = "documind_users.db"
+
+def init_db():
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
+    cur.execute("CREATE TABLE IF NOT EXISTS users (email TEXT PRIMARY KEY, pw_hash TEXT NOT NULL, created_at TEXT)")
+    cur.execute("CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, title TEXT, feature TEXT, reply TEXT, created_at TEXT)")
+    conn.commit()
+    conn.close()
+
+def hash_password(pw: str) -> str:
+    salt = b"documind_v2_salt_2026"
+    dk = hashlib.pbkdf2_hmac("sha256", pw.encode("utf-8"), salt, 100000)
+    return dk.hex()
+
+def register_user(email: str, pw: str) -> tuple:
+    clean_email = email.strip().lower()
+    if "@" not in clean_email or len(pw) < 4:
+        return False, "Enter a valid email and a password (4+ chars)."
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
+    cur.execute("SELECT email FROM users WHERE email = ?", (clean_email,))
+    if cur.fetchone():
+        conn.close()
+        return False, "Account already exists. Please Sign In."
+    cur.execute("INSERT INTO users (email, pw_hash, created_at) VALUES (?, ?, ?)", (clean_email, hash_password(pw), datetime.now().strftime("%Y-%m-%d %H:%M")))
+    conn.commit()
+    conn.close()
+    return True, "Account created! You are signed in."
+
+def verify_user(email: str, pw: str) -> bool:
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
+    cur.execute("SELECT pw_hash FROM users WHERE email = ?", (email.strip().lower(),))
+    row = cur.fetchone()
+    conn.close()
+    return bool(row and row == hash_password(pw))
+
+def save_history_db(email: str, title: str, feature: str, reply: str):
+    if not email:
+        return
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
+    cur.execute("INSERT INTO history (email, title, feature, reply, created_at) VALUES (?, ?, ?, ?, ?)", (email, title, feature, reply, datetime.now().strftime("%b %d, %H:%M")))
+    conn.commit()
+    conn.close()
+
+def load_history_db(email: str) -> list:
+    if not email:
+        return list()
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
+    cur.execute("SELECT id, title, feature, reply, created_at FROM history WHERE email = ? ORDER BY id DESC LIMIT 25", (email,))
+    rows = cur.fetchall()
+    conn.close()
+    return rows
+
+def delete_history_item_db(item_id: int, email: str):
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
+    cur.execute("DELETE FROM history WHERE id = ? AND email = ?", (item_id, email))
+    conn.commit()
+    conn.close()
+
+def clear_all_history_db(email: str):
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
+    cur.execute("DELETE FROM history WHERE email = ?", (email,))
+    conn.commit()
+    conn.close()
+
+init_db()
+st.sidebar.markdown("#### 👤 Account & Saved History")
+current_user = st.session_state.get("user_email", "")
+
+if not current_user:
+    auth_mode = st.sidebar.radio("Auth", ("Sign In", "Create Account"), horizontal=True, label_visibility="collapsed")
+    auth_email = st.sidebar.text_input("Email", placeholder="student@example.com", key="auth_email")
+    auth_pw = st.sidebar.text_input("Password", type="password", placeholder="••••••••", key="auth_pw")
+    if st.sidebar.button("🔐 Continue"):
+        if auth_mode == "Create Account":
+            ok, msg = register_user(auth_email, auth_pw)
+            if ok:
+                st.session_state["user_email"] = auth_email.strip().lower()
+                st.rerun()
+            else:
+                st.sidebar.error(msg)
+        else:
+            if verify_user(auth_email, auth_pw):
+                st.session_state["user_email"] = auth_email.strip().lower()
+                st.rerun()
+            else:
+                st.sidebar.error("Invalid email or password.")
+    st.sidebar.caption("Sign in to save & manage study history.")
+else:
+    st.sidebar.success(f"Signed in: **{current_user}**")
+    if st.sidebar.button("🚪 Sign Out"):
+        st.session_state.pop("user_email", None)
+        st.rerun()
+    saved_rows = load_history_db(current_user)
+    if saved_rows:
+        st.sidebar.markdown("##### 📜 Your Saved History")
+        for row_id, r_title, r_feat, r_rep, r_time in saved_rows:
+            hc1, hc2 = st.sidebar.columns((3.4, 1.0))
+            if hc1.button(f"📄 {r_title[:20]}", key=f"load_{row_id}", help=f"{r_feat} ({r_time})"):
+                st.session_state["last_feature"] = r_feat
+                st.session_state["last_reply"] = r_rep
+                st.rerun()
+            if hc2.button("🗑️", key=f"del_{row_id}", help="Delete item"):
+                delete_history_item_db(row_id, current_user)
+                st.rerun()
+        if st.sidebar.button("🧹 Delete All History"):
+            clear_all_history_db(current_user)
+            st.rerun()
+    else:
+        st.sidebar.info("No saved history yet. Generate notes to save!")
+
+st.sidebar.markdown("---")
 st.sidebar.markdown("#### ⚙️ API & Reset")
 custom_key = st.sidebar.text_input("Optional: OpenRouter Key", type="password", placeholder="sk-or-v1-...")
 st.sidebar.caption("Free key: [openrouter.ai/keys](https://openrouter.ai)")
-if st.sidebar.button("🔄 Clear All"):
+if st.sidebar.button("🔄 Reset Workspace"):
+    keep_email = st.session_state.get("user_email")
     st.session_state.clear()
+    if keep_email:
+        st.session_state["user_email"] = keep_email
     st.rerun()
 
-if "study_history" not in st.session_state:
-    st.session_state["study_history"] = list()
-if st.session_state["study_history"]:
-    st.sidebar.markdown("#### 📜 Recent Study History")
-    for idx, item in enumerate(reversed(st.session_state["study_history"])):
-        if st.sidebar.button(f"📄 {item['title'][:26]}", key=f"hist_{idx}"):
-            st.session_state["last_feature"] = item["feature"]
-            st.session_state["last_reply"] = item["reply"]
-            st.rerun()
-
 api_key = custom_key.strip() if custom_key.strip() else default_api_key
-st.markdown('<div class="hero-box"><span class="v2-tag">⚡ VERSION 3.0 • FULL-PDF RAG + STREAMING + STUDY HISTORY</span><h1 class="hero-title">DocuMind AI v3.0</h1><p class="hero-sub">Full-text PDF retrieval with page citations, real-time streaming answers, session history, and PDF/DOC/Anki export.</p></div>', unsafe_allow_html=True)
+badge_user = f" • 👤 {current_user}" if current_user else " • 👤 Guest Mode"
+st.markdown(f'<div class="hero-box"><span class="v2-tag">✨ VERSION 2.0 • RAG + STREAMING + SAVED HISTORY{badge_user}</span><h1 class="hero-title">DocuMind AI v2.0</h1><p class="hero-sub">Full-text PDF retrieval with page citations, real-time streaming, saved user history, and PDF/DOC/Anki export.</p></div>', unsafe_allow_html=True)
 
 def build_rag_chunks(pages_list: list, raw_notes: str) -> list:
     chunks = list()
@@ -64,15 +202,15 @@ def retrieve_top_chunks(query: str, chunks: list, top_k: int = 4) -> str:
         tf = Counter(words)
         score = sum(math.log1p(tf[w]) for w in q_tokens if w in tf)
         scored.append((score, idx, src, txt))
-    scored.sort(key=lambda x: (-x[0], x[1]))
-    chosen = sorted(scored[:top_k], key=lambda x: x[1])
+    scored.sort(key=lambda x: (-x, x))
+    chosen = sorted(scored[:top_k], key=lambda x: x)
     return "\n\n".join(f"[{src}] {txt}" for _, _, src, txt in chosen)
 
 def stream_openrouter(prompt: str, key: str):
     client = OpenRouter(api_key=key)
     stream = client.chat.send(model="openrouter/free", messages=list(({"role": "user", "content": prompt},)), stream=True)
     for event in stream:
-        delta = event.choices[0].delta.content if event.choices else None
+        delta = event.choices.delta.content if event.choices else None
         if delta:
             yield delta
 
@@ -98,9 +236,255 @@ def build_anki_csv_bytes(raw_text: str) -> bytes:
 
 def build_word_doc_bytes(markdown_text: str) -> bytes:
     escaped = html.escape(markdown_text).replace("\n", "<br>")
-    return f"<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body style='font-family:Calibri,Arial;font-size:12pt;line-height:1.6;'><h2>DocuMind AI v3.0</h2><hr><div>{escaped}</div></body></html>".encode("utf-8")
+    return f"<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body style='font-family:Calibri,Arial;font-size:12pt;line-height:1.6;'><h2>DocuMind AI v2.0</h2><hr><div>{escaped}</div></body></html>".encode("utf-8")
 
-# END_PART_1
+# END_PART_2
+st.sidebar.markdown("#### 👤 Account & Saved History")
+current_user = st.session_state.get("user_email", "")
+
+if not current_user:
+    auth_mode = st.sidebar.radio("Auth", ("Sign In", "Create Account"), horizontal=True, label_visibility="collapsed")
+    auth_email = st.sidebar.text_input("Email", placeholder="student@example.com", key="auth_email")
+    auth_pw = st.sidebar.text_input("Password", type="password", placeholder="••••••••", key="auth_pw")
+    if st.sidebar.button("🔐 Continue"):
+        if auth_mode == "Create Account":
+            ok, msg = register_user(auth_email, auth_pw)
+            if ok:
+                st.session_state["user_email"] = auth_email.strip().lower()
+                st.rerun()
+            else:
+                st.sidebar.error(msg)
+        else:
+            if verify_user(auth_email, auth_pw):
+                st.session_state["user_email"] = auth_email.strip().lower()
+                st.rerun()
+            else:
+                st.sidebar.error("Invalid email or password.")
+    st.sidebar.caption("Sign in to save & manage study history.")
+else:
+    st.sidebar.success(f"Signed in: **{current_user}**")
+    if st.sidebar.button("🚪 Sign Out"):
+        st.session_state.pop("user_email", None)
+        st.rerun()
+    saved_rows = load_history_db(current_user)
+    if saved_rows:
+        st.sidebar.markdown("##### 📜 Your Saved History")
+        for row_id, r_title, r_feat, r_rep, r_time in saved_rows:
+            hc1, hc2 = st.sidebar.columns((3.4, 1.0))
+            if hc1.button(f"📄 {r_title[:20]}", key=f"load_{row_id}", help=f"{r_feat} ({r_time})"):
+                st.session_state["last_feature"] = r_feat
+                st.session_state["last_reply"] = r_rep
+                st.rerun()
+            if hc2.button("🗑️", key=f"del_{row_id}", help="Delete item"):
+                delete_history_item_db(row_id, current_user)
+                st.rerun()
+        if st.sidebar.button("🧹 Delete All History"):
+            clear_all_history_db(current_user)
+            st.rerun()
+    else:
+        st.sidebar.info("No saved history yet. Generate notes to save!")
+
+st.sidebar.markdown("---")
+st.sidebar.markdown("#### ⚙️ API & Reset")
+custom_key = st.sidebar.text_input("Optional: OpenRouter Key", type="password", placeholder="sk-or-v1-...")
+st.sidebar.caption("Free key: [openrouter.ai/keys](https://openrouter.ai)")
+if st.sidebar.button("🔄 Reset Workspace"):
+    keep_email = st.session_state.get("user_email")
+    st.session_state.clear()
+    if keep_email:
+        st.session_state["user_email"] = keep_email
+    st.rerun()
+
+api_key = custom_key.strip() if custom_key.strip() else default_api_key
+badge_user = f" • 👤 {current_user}" if current_user else " • 👤 Guest Mode"
+st.markdown(f'<div class="hero-box"><span class="v2-tag">✨ VERSION 2.0 • RAG + STREAMING + SAVED HISTORY{badge_user}</span><h1 class="hero-title">DocuMind AI v2.0</h1><p class="hero-sub">Full-text PDF retrieval with page citations, real-time streaming, saved user history, and PDF/DOC/Anki export.</p></div>', unsafe_allow_html=True)
+
+def build_rag_chunks(pages_list: list, raw_notes: str) -> list:
+    chunks = list()
+    for p_num, p_txt in pages_list:
+        for i in range(0, len(p_txt), 1100):
+            seg = p_txt[i : i + 1250].strip()
+            if seg:
+                chunks.append((f"Page {p_num}", seg))
+    if not chunks and raw_notes.strip():
+        for idx, i in enumerate(range(0, len(raw_notes), 1100), start=1):
+            seg = raw_notes[i : i + 1250].strip()
+            if seg:
+                chunks.append((f"Section {idx}", seg))
+    return chunks
+
+def retrieve_top_chunks(query: str, chunks: list, top_k: int = 4) -> str:
+    if not chunks:
+        return ""
+    if len(chunks) <= top_k or not query.strip():
+        return "\n\n".join(f"[{src}] {txt}" for src, txt in chunks[:top_k])
+    q_tokens = set(re.findall(r"\w+", query.lower()))
+    scored = list()
+    for idx, (src, txt) in enumerate(chunks):
+        words = re.findall(r"\w+", txt.lower())
+        tf = Counter(words)
+        score = sum(math.log1p(tf[w]) for w in q_tokens if w in tf)
+        scored.append((score, idx, src, txt))
+    scored.sort(key=lambda x: (-x, x))
+    chosen = sorted(scored[:top_k], key=lambda x: x)
+    return "\n\n".join(f"[{src}] {txt}" for _, _, src, txt in chosen)
+
+def stream_openrouter(prompt: str, key: str):
+    client = OpenRouter(api_key=key)
+    stream = client.chat.send(model="openrouter/free", messages=list(({"role": "user", "content": prompt},)), stream=True)
+    for event in stream:
+        delta = event.choices.delta.content if event.choices else None
+        if delta:
+            yield delta
+
+@st.cache_data(show_spinner=False, ttl=3600)
+def call_openrouter_json(prompt: str, key: str) -> str:
+    client = OpenRouter(api_key=key)
+    res = client.chat.send(model="openrouter/free", messages=list(({"role": "user", "content": prompt},)))
+    return next(iter(res.choices)).message.content
+
+def build_anki_csv_bytes(raw_text: str) -> bytes:
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(("Front", "Back"))
+    try:
+        cards = json.loads(re.sub(r"```json|```", "", raw_text).strip())
+        for c in cards:
+            writer.writerow((c.get("front", ""), c.get("back", "")))
+    except Exception:
+        for line in raw_text.splitlines():
+            if line.strip():
+                writer.writerow(("Study Note", line.strip()))
+    return buf.getvalue().encode("utf-8")
+
+def build_word_doc_bytes(markdown_text: str) -> bytes:
+    escaped = html.escape(markdown_text).replace("\n", "<br>")
+    return f"<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body style='font-family:Calibri,Arial;font-size:12pt;line-height:1.6;'><h2>DocuMind AI v2.0</h2><hr><div>{escaped}</div></body></html>".encode("utf-8")
+
+# END_PART_2
+st.sidebar.markdown("#### 👤 Account & Saved History")
+current_user = st.session_state.get("user_email", "")
+
+if not current_user:
+    auth_mode = st.sidebar.radio("Auth", ("Sign In", "Create Account"), horizontal=True, label_visibility="collapsed")
+    auth_email = st.sidebar.text_input("Email", placeholder="student@example.com", key="auth_email")
+    auth_pw = st.sidebar.text_input("Password", type="password", placeholder="••••••••", key="auth_pw")
+    if st.sidebar.button("🔐 Continue"):
+        if auth_mode == "Create Account":
+            ok, msg = register_user(auth_email, auth_pw)
+            if ok:
+                st.session_state["user_email"] = auth_email.strip().lower()
+                st.rerun()
+            else:
+                st.sidebar.error(msg)
+        else:
+            if verify_user(auth_email, auth_pw):
+                st.session_state["user_email"] = auth_email.strip().lower()
+                st.rerun()
+            else:
+                st.sidebar.error("Invalid email or password.")
+    st.sidebar.caption("Sign in to save & manage study history.")
+else:
+    st.sidebar.success(f"Signed in: **{current_user}**")
+    if st.sidebar.button("🚪 Sign Out"):
+        st.session_state.pop("user_email", None)
+        st.rerun()
+    saved_rows = load_history_db(current_user)
+    if saved_rows:
+        st.sidebar.markdown("##### 📜 Your Saved History")
+        for row_id, r_title, r_feat, r_rep, r_time in saved_rows:
+            hc1, hc2 = st.sidebar.columns((3.4, 1.0))
+            if hc1.button(f"📄 {r_title[:20]}", key=f"load_{row_id}", help=f"{r_feat} ({r_time})"):
+                st.session_state["last_feature"] = r_feat
+                st.session_state["last_reply"] = r_rep
+                st.rerun()
+            if hc2.button("🗑️", key=f"del_{row_id}", help="Delete item"):
+                delete_history_item_db(row_id, current_user)
+                st.rerun()
+        if st.sidebar.button("🧹 Delete All History"):
+            clear_all_history_db(current_user)
+            st.rerun()
+    else:
+        st.sidebar.info("No saved history yet. Generate notes to save!")
+
+st.sidebar.markdown("---")
+st.sidebar.markdown("#### ⚙️ API & Reset")
+custom_key = st.sidebar.text_input("Optional: OpenRouter Key", type="password", placeholder="sk-or-v1-...")
+st.sidebar.caption("Free key: [openrouter.ai/keys](https://openrouter.ai)")
+if st.sidebar.button("🔄 Reset Workspace"):
+    keep_email = st.session_state.get("user_email")
+    st.session_state.clear()
+    if keep_email:
+        st.session_state["user_email"] = keep_email
+    st.rerun()
+
+api_key = custom_key.strip() if custom_key.strip() else default_api_key
+badge_user = f" • 👤 {current_user}" if current_user else " • 👤 Guest Mode"
+st.markdown(f'<div class="hero-box"><span class="v2-tag">✨ VERSION 2.0 • RAG + STREAMING + SAVED HISTORY{badge_user}</span><h1 class="hero-title">DocuMind AI v2.0</h1><p class="hero-sub">Full-text PDF retrieval with page citations, real-time streaming, saved user history, and PDF/DOC/Anki export.</p></div>', unsafe_allow_html=True)
+
+def build_rag_chunks(pages_list: list, raw_notes: str) -> list:
+    chunks = list()
+    for p_num, p_txt in pages_list:
+        for i in range(0, len(p_txt), 1100):
+            seg = p_txt[i : i + 1250].strip()
+            if seg:
+                chunks.append((f"Page {p_num}", seg))
+    if not chunks and raw_notes.strip():
+        for idx, i in enumerate(range(0, len(raw_notes), 1100), start=1):
+            seg = raw_notes[i : i + 1250].strip()
+            if seg:
+                chunks.append((f"Section {idx}", seg))
+    return chunks
+
+def retrieve_top_chunks(query: str, chunks: list, top_k: int = 4) -> str:
+    if not chunks:
+        return ""
+    if len(chunks) <= top_k or not query.strip():
+        return "\n\n".join(f"[{src}] {txt}" for src, txt in chunks[:top_k])
+    q_tokens = set(re.findall(r"\w+", query.lower()))
+    scored = list()
+    for idx, (src, txt) in enumerate(chunks):
+        words = re.findall(r"\w+", txt.lower())
+        tf = Counter(words)
+        score = sum(math.log1p(tf[w]) for w in q_tokens if w in tf)
+        scored.append((score, idx, src, txt))
+    scored.sort(key=lambda x: (-x, x))
+    chosen = sorted(scored[:top_k], key=lambda x: x)
+    return "\n\n".join(f"[{src}] {txt}" for _, _, src, txt in chosen)
+
+def stream_openrouter(prompt: str, key: str):
+    client = OpenRouter(api_key=key)
+    stream = client.chat.send(model="openrouter/free", messages=list(({"role": "user", "content": prompt},)), stream=True)
+    for event in stream:
+        delta = event.choices.delta.content if event.choices else None
+        if delta:
+            yield delta
+
+@st.cache_data(show_spinner=False, ttl=3600)
+def call_openrouter_json(prompt: str, key: str) -> str:
+    client = OpenRouter(api_key=key)
+    res = client.chat.send(model="openrouter/free", messages=list(({"role": "user", "content": prompt},)))
+    return next(iter(res.choices)).message.content
+
+def build_anki_csv_bytes(raw_text: str) -> bytes:
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(("Front", "Back"))
+    try:
+        cards = json.loads(re.sub(r"```json|```", "", raw_text).strip())
+        for c in cards:
+            writer.writerow((c.get("front", ""), c.get("back", "")))
+    except Exception:
+        for line in raw_text.splitlines():
+            if line.strip():
+                writer.writerow(("Study Note", line.strip()))
+    return buf.getvalue().encode("utf-8")
+
+def build_word_doc_bytes(markdown_text: str) -> bytes:
+    escaped = html.escape(markdown_text).replace("\n", "<br>")
+    return f"<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body style='font-family:Calibri,Arial;font-size:12pt;line-height:1.6;'><h2>DocuMind AI v2.0</h2><hr><div>{escaped}</div></body></html>".encode("utf-8")
+
+# END_PART_2
 def build_simple_pdf_bytes(text: str) -> bytes:
     clean = re.sub(r"[#*`]", "", text).encode("latin-1", "replace").decode("latin-1")
     raw_lines = list()
@@ -179,7 +563,7 @@ full_raw = "\n".join(t for _, t in pdf_pages) or pasted_notes.strip() or search_
 b1, b2, b3 = st.columns((1.2, 1.1, 1.1))
 generate_btn = b1.button("✨ Generate", key="single_gen")
 dl_format = b2.selectbox("Download Format", ("📕 PDF (.pdf)", "📘 Word DOC (.doc)", "🃏 Anki Cards (.csv)", "📝 Markdown (.md)", "📄 Text (.txt)"), label_visibility="collapsed")
-export_text = st.session_state.get("last_reply") or full_raw or "DocuMind AI v3.0"
+export_text = st.session_state.get("last_reply") or full_raw or "DocuMind AI v2.0"
 if "PDF" in dl_format:
     b3.download_button("⬇️ Download", data=build_simple_pdf_bytes(export_text), file_name="documind_notes.pdf", mime="application/pdf", key="dl_btn")
 elif "DOC" in dl_format:
@@ -231,7 +615,8 @@ if generate_btn:
                 reply = st.write_stream(stream_openrouter(prompt, api_key))
                 st.markdown("</div>", unsafe_allow_html=True)
             label = (search_query.strip() or (uploaded_pdf.name if uploaded_pdf else "Pasted Notes"))[:30]
-            st.session_state["study_history"].append({"title": label, "feature": af, "reply": reply})
+            if current_user:
+                save_history_db(current_user, label, af, reply)
             st.session_state["last_feature"] = af
             st.session_state["last_reply"] = reply
             st.rerun()
@@ -253,43 +638,7 @@ if "last_reply" in st.session_state:
             ans = dict()
             for i, q in enumerate(qs):
                 t_out.markdown(f"**Q{i + 1}. {q['question']}**")
-                ans[i] = t_out.radio(f"q_{i}", q["options"], index=None, key=f"qz_{i}", label_visibility="collapsed")
-            if t_out.button("✅ Submit Score"):
-                sc = sum(1 for i, q in enumerate(qs) if ans.get(i) == q["answer"])
-                st.session_state["quiz_best"] = f"{sc}/{len(qs)}"
-                for i, q in enumerate(qs):
-                    if ans.get(i) == q["answer"]:
-                        t_out.success(f"Q{i + 1}: Correct! ({q['answer']})")
-                    else:
-                        t_out.error(f"Q{i + 1}: Correct answer: **{q['answer']}**")
-                t_out.info(f"🏆 Score: **{sc} / {len(qs)}**")
-        except Exception:
-            t_out.markdown(s_rep)
-    elif "Flashcards" in s_feat:
-        t_out.subheader("🗂️ Flashcards (Exportable to Anki CSV)")
-        try:
-            cards = json.loads(re.sub(r"```json|```", "", s_rep).strip())
-            for i, c in enumerate(cards):
-                t_out.expander(f"🃏 Card {i + 1}: {c['front']}").markdown(c["back"])
-        except Exception:
-            t_out.markdown(s_rep)
-    else:
-        t_out.markdown(s_rep)
 
-    if "chat_history" not in st.session_state:
-        st.session_state["chat_history"] = list()
-    for msg in st.session_state["chat_history"]:
-        t_chat.chat_message(msg["role"]).markdown(msg["content"])
-    doubt = t_chat.chat_input("Ask follow-up questions across any page of your PDF...")
-    if doubt:
-        st.session_state["chat_history"].append({"role": "user", "content": doubt})
-        t_chat.chat_message("user").markdown(doubt)
-        try:
-            rel_ctx = retrieve_top_chunks(doubt, st.session_state.get("rag_chunks", list()), top_k=4)
-            ans = t_chat.chat_message("assistant").write_stream(stream_openrouter(f"Cite page numbers like [Page X] when relevant.\nContext:\n{rel_ctx}\n\nQuestion: {doubt}", api_key))
-            st.session_state["chat_history"].append({"role": "assistant", "content": ans})
-        except Exception as e:
-            t_chat.error(f"Error: {e}")
-    st.markdown("</div>", unsafe_allow_html=True)
 
-# END_V3_0
+
+# END_PART_1
