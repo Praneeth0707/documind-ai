@@ -10,14 +10,14 @@ load_dotenv()
 default_api_key = os.getenv("OPENROUTER_API_KEY") or st.secrets.get("OPENROUTER_API_KEY", None)
 
 st.set_page_config(
-    page_title="DocuMind AI | Intelligent Study Workspace",
+    page_title="DocuMind AI",
     page_icon="✨",
-    layout="wide",
-    initial_sidebar_state="expanded",
+    layout="centered",
+    initial_sidebar_state="collapsed",
 )
 
 # ==============================================================================
-# CUSTOM GLOSSY GLASSMORPHISM & ANIMATED BUTTONS CSS
+# CLEAN GLOSSY GLASSMORPHISM & SHIMMER BUTTONS CSS
 # ==============================================================================
 st.markdown(
     """
@@ -28,12 +28,18 @@ st.markdown(
         font-family: 'Inter', sans-serif;
     }
 
+    /* Reduce top padding so search bar appears immediately without scrolling */
+    .block-container {
+        padding-top: 1.5rem !important;
+        padding-bottom: 2rem !important;
+        max-width: 880px !important;
+    }
+
     /* Animated Aurora Dark Gradient Background */
     .stApp {
-        background: radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.22) 0%, transparent 45%),
-                    radial-gradient(circle at 85% 25%, rgba(6, 182, 212, 0.20) 0%, transparent 45%),
-                    radial-gradient(circle at 50% 90%, rgba(168, 85, 247, 0.18) 0%, transparent 50%),
-                    linear-gradient(135deg, #070b19 0%, #0d1326 50%, #080d1c 100%);
+        background: radial-gradient(circle at 20% 15%, rgba(99, 102, 241, 0.22) 0%, transparent 45%),
+                    radial-gradient(circle at 80% 25%, rgba(6, 182, 212, 0.18) 0%, transparent 45%),
+                    linear-gradient(135deg, #070b19 0%, #0d1326 55%, #080d1c 100%);
         background-size: 200% 200%;
         animation: auroraShift 14s ease infinite;
         color: #f1f5f9;
@@ -47,36 +53,32 @@ st.markdown(
 
     /* Glossy Sidebar */
     section[data-testid="stSidebar"] {
-        background: rgba(13, 19, 38, 0.72) !important;
+        background: rgba(13, 19, 38, 0.85) !important;
         backdrop-filter: blur(20px) !important;
-        -webkit-backdrop-filter: blur(20px) !important;
         border-right: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    /* Hero Title & Glowing Badge */
-    .hero-wrapper {
+    /* Clean Hero Header */
+    .hero-box {
         text-align: center;
-        padding: 1.4rem 1rem 0.8rem 1rem;
-        margin-bottom: 1.2rem;
+        margin-bottom: 1.1rem;
     }
-    .status-pill {
+    .status-badge {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        padding: 6px 16px;
+        gap: 7px;
+        padding: 4px 14px;
         border-radius: 999px;
         background: rgba(16, 185, 129, 0.12);
         border: 1px solid rgba(16, 185, 129, 0.35);
         color: #6ee7b7;
-        font-size: 0.8rem;
+        font-size: 0.76rem;
         font-weight: 600;
-        letter-spacing: 0.4px;
-        margin-bottom: 12px;
-        box-shadow: 0 0 20px rgba(16, 185, 129, 0.15);
+        margin-bottom: 8px;
     }
     .pulse-dot {
-        width: 8px;
-        height: 8px;
+        width: 7px;
+        height: 7px;
         border-radius: 50%;
         background: #10b981;
         box-shadow: 0 0 8px #10b981;
@@ -84,72 +86,60 @@ st.markdown(
     }
     @keyframes pulseGlow {
         0%, 100% { transform: scale(1); opacity: 1; }
-        50% { transform: scale(1.45); opacity: 0.55; }
+        50% { transform: scale(1.45); opacity: 0.5; }
     }
-
     .hero-title {
-        font-size: 2.75rem;
+        font-size: 2.45rem;
         font-weight: 800;
-        background: linear-gradient(90deg, #ffffff 0%, #a5b4fc 45%, #38bdf8 100%);
+        background: linear-gradient(90deg, #ffffff 0%, #a5b4fc 50%, #38bdf8 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         margin: 0;
         line-height: 1.15;
     }
-    .hero-subtitle {
+    .hero-sub {
         color: #94a3b8;
-        font-size: 1.05rem;
-        margin-top: 8px;
+        font-size: 0.96rem;
+        margin-top: 5px;
     }
 
-    /* Frosted Glass Card Container */
-    .glass-card {
+    /* Frosted Glass Panel */
+    .glass-panel {
         background: rgba(255, 255, 255, 0.04);
         backdrop-filter: blur(18px);
         -webkit-backdrop-filter: blur(18px);
-        border: 1px solid rgba(255, 255, 255, 0.10);
+        border: 1px solid rgba(255, 255, 255, 0.11);
         border-top: 1px solid rgba(255, 255, 255, 0.22);
-        border-radius: 18px;
-        padding: 1.35rem 1.5rem;
-        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
-        margin-bottom: 1.1rem;
-        transition: transform 0.25s ease, border-color 0.25s ease;
-    }
-    .glass-card:hover {
-        border-color: rgba(99, 102, 241, 0.42);
+        border-radius: 20px;
+        padding: 1.25rem 1.4rem;
+        box-shadow: 0 14px 38px rgba(0, 0, 0, 0.38);
+        margin-bottom: 1rem;
     }
 
-    /* Metric Stat Pills */
-    .stat-row {
-        display: flex;
-        gap: 12px;
-        flex-wrap: wrap;
-        margin: 10px 0 4px 0;
-    }
-    .stat-pill {
-        background: rgba(99, 102, 241, 0.14);
-        border: 1px solid rgba(129, 140, 248, 0.3);
-        border-radius: 12px;
-        padding: 6px 14px;
-        font-size: 0.85rem;
-        color: #c7d2fe;
-        font-weight: 600;
-    }
-
-    /* Glossy Textarea & Inputs */
-    .stTextArea textarea, .stTextInput input {
-        background: rgba(15, 23, 42, 0.65) !important;
-        border: 1px solid rgba(255, 255, 255, 0.14) !important;
-        border-radius: 12px !important;
-        color: #f8fafc !important;
+    /* Prominent Glossy Search Input */
+    .stTextInput input {
+        background: rgba(15, 23, 42, 0.85) !important;
+        border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+        border-radius: 16px !important;
+        color: #ffffff !important;
+        font-size: 1.02rem !important;
+        padding: 0.82rem 1.15rem !important;
+        box-shadow: 0 4px 20px rgba(14, 165, 233, 0.15) !important;
         transition: all 0.25s ease !important;
     }
-    .stTextArea textarea:focus, .stTextInput input:focus {
+    .stTextInput input:focus {
         border-color: #38bdf8 !important;
-        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25) !important;
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.30) !important;
     }
 
-    /* UNIQUE GLOSSY SHIMMER & LIFT BUTTONS */
+    .stTextArea textarea, div[data-baseweb="select"] > div {
+        background: rgba(15, 23, 42, 0.72) !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        border-radius: 14px !important;
+        color: #f8fafc !important;
+    }
+
+    /* Glossy Shimmer & Lift Buttons */
     div.stButton > button, div.stDownloadButton > button {
         position: relative;
         overflow: hidden;
@@ -157,17 +147,14 @@ st.markdown(
         background-size: 200% auto !important;
         color: #ffffff !important;
         font-weight: 700 !important;
-        font-size: 0.98rem !important;
-        letter-spacing: 0.3px;
-        padding: 0.68rem 1.6rem !important;
-        border-radius: 14px !important;
+        font-size: 0.96rem !important;
+        padding: 0.72rem 1.5rem !important;
+        border-radius: 15px !important;
         border: 1px solid rgba(255, 255, 255, 0.28) !important;
-        box-shadow: 0 8px 25px rgba(79, 70, 229, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
-        transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        box-shadow: 0 8px 24px rgba(79, 70, 229, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
+        transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
         width: 100%;
     }
-
-    /* Light-sweep gloss glare across button */
     div.stButton > button::before, div.stDownloadButton > button::before {
         content: "";
         position: absolute;
@@ -175,44 +162,31 @@ st.markdown(
         left: -100%;
         width: 65%;
         height: 100%;
-        background: linear-gradient(
-            120deg,
-            transparent,
-            rgba(255, 255, 255, 0.45),
-            transparent
-        );
+        background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
         transform: skewX(-25deg);
-        transition: left 0.65s ease;
+        transition: left 0.6s ease;
     }
-
     div.stButton > button:hover, div.stDownloadButton > button:hover {
         background-position: right center !important;
-        transform: translateY(-3px) scale(1.01) !important;
-        box-shadow: 0 14px 32px rgba(14, 165, 233, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.6) !important;
-        border-color: rgba(255, 255, 255, 0.55) !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 12px 28px rgba(14, 165, 233, 0.55) !important;
     }
-
     div.stButton > button:hover::before, div.stDownloadButton > button:hover::before {
         left: 140%;
     }
 
-    div.stButton > button:active, div.stDownloadButton > button:active {
-        transform: translateY(0px) scale(0.98) !important;
-    }
-
-    /* Glossy Tabs Styling */
-    button[data-baseweb="tab"] {
-        background: rgba(255, 255, 255, 0.04) !important;
-        border-radius: 12px 12px 0 0 !important;
-        color: #cbd5e1 !important;
-        font-weight: 600 !important;
-        padding: 10px 18px !important;
-        transition: all 0.2s ease !important;
-    }
-    button[data-baseweb="tab"][aria-selected="true"] {
-        background: rgba(99, 102, 241, 0.22) !important;
-        color: #ffffff !important;
-        border-bottom: 2px solid #38bdf8 !important;
+    /* Stat Badges */
+    .stat-pill {
+        display: inline-block;
+        background: rgba(99, 102, 241, 0.16);
+        border: 1px solid rgba(129, 140, 248, 0.32);
+        border-radius: 10px;
+        padding: 4px 11px;
+        font-size: 0.8rem;
+        color: #c7d2fe;
+        font-weight: 600;
+        margin-right: 6px;
+        margin-top: 6px;
     }
     </style>
     """,
@@ -220,57 +194,45 @@ st.markdown(
 )
 
 # ==============================================================================
-# SIDEBAR: SETTINGS, QUOTA SHIELD & RESET
+# COLLAPSED SIDEBAR (Only for Custom API Key & Reset)
 # ==============================================================================
 with st.sidebar:
-    st.markdown("### ⚙️ Workspace Controls")
+    st.markdown("### ⚙️ API & Reset")
     custom_key = st.text_input(
-        "Optional: Your OpenRouter API Key",
+        "Optional: Your OpenRouter Key",
         type="password",
         placeholder="sk-or-v1-...",
-        help="Uses the shared free key by default (50 requests/day). Paste your own free key for dedicated quota.",
+        help="Uses shared free key by default (50 requests/day).",
     )
-    st.caption("Get a free key at [openrouter.ai/keys](https://openrouter.ai)")
-
-    st.divider()
-    difficulty = st.select_slider(
-        "🎯 Explanation Depth",
-        options=["Beginner (Simple)", "Intermediate (Exam Ready)", "Advanced (Technical)"],
-        value="Intermediate (Exam Ready)",
-    )
-
-    if st.button("🔄 Clear Workspace"):
-        for k in ["last_goal", "last_reply", "last_tokens", "doc_content", "chat_history"]:
+    st.caption("Free key: [openrouter.ai/keys](https://openrouter.ai)")
+    if st.button("🔄 Clear Everything"):
+        for k in ["last_feature", "last_reply", "last_tokens", "doc_content", "chat_history"]:
             st.session_state.pop(k, None)
         st.rerun()
-
-    st.divider()
-    st.markdown("**Architecture (v2.0):**")
-    st.caption("• Cached LLM Routing (`@st.cache_data`)\n• Multi-Page PDF Parser (`PyPDF`)\n• Context-Aware Follow-Up Chat")
 
 api_key = custom_key.strip() if custom_key.strip() else default_api_key
 
 # ==============================================================================
-# HERO BANNER
+# COMPACT HERO HEADER
 # ==============================================================================
 st.markdown(
     """
-    <div class="hero-wrapper">
-        <div class="status-pill"><span class="pulse-dot"></span> AI Study Engine Online • Version 2.0</div>
-        <h1 class="hero-title">DocuMind AI</h1>
-        <p class="hero-subtitle">Transform dense PDFs & lecture notes into glossy revision guides, interactive quizzes, and instant Q&A.</p>
+    <div class="hero-box">
+        <div class="status-badge"><span class="pulse-dot"></span> DocuMind AI • Version 2.0</div>
+        <h1 class="hero-title">What do you want to master today?</h1>
+        <p class="hero-sub">Search any topic, paste notes, or upload a PDF — get instant explanations, cheat sheets, flashcards & quizzes.</p>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
 if not api_key:
-    st.error("API Key missing! Add OPENROUTER_API_KEY in .env, Streamlit Secrets, or the left sidebar.")
+    st.error("API Key missing! Add OPENROUTER_API_KEY in Streamlit Secrets or the left sidebar.")
     st.stop()
 
 
 # ==============================================================================
-# CACHED AI HELPER (Protects Daily Free Quota)
+# CACHED LLM HELPER
 # ==============================================================================
 @st.cache_data(show_spinner=False, ttl=3600)
 def call_openrouter_cached(prompt: str, key: str):
@@ -285,4 +247,41 @@ def call_openrouter_cached(prompt: str, key: str):
 
 
 # ==============================================================================
-# TWO-COLUMN GLOSSY WORKSPACE
+# MAIN CLEAN SEARCH & CONTROL PANEL (All visible immediately!)
+# ==============================================================================
+st.markdown('<div class="glass-panel">', unsafe_allow_html=True)
+
+# 1. Central Search Bar
+search_query = st.text_input(
+    "Search bar",
+    placeholder="🔍 Search any topic (e.g., Database Normalization, OS Deadlocks, Python Decorators)...",
+    label_visibility="collapsed",
+)
+
+# 2. Clean Option Row: Feature Mode + Difficulty Level
+col_mode, col_level = st.columns([1.4, 1], gap="medium")
+with col_mode:
+    feature = st.selectbox(
+        "Choose Feature",
+        [
+            "📖 Step-by-Step Explanation",
+            "📝 Exam Revision Notes (Pros & Cons)",
+            "⚡ 1-Page Quick Cheat Sheet",
+            "🗂️ Interactive Flashcards (Q&A Cards)",
+            "🎯 Interactive 5-Question Quiz (Scored)",
+            "💻 Code & Real-World Examples",
+        ],
+    )
+with col_level:
+    level = st.radio(
+        "Explanation Level",
+        ["Simple", "Medium", "Advanced"],
+        index=0,
+        horizontal=True,
+    )
+
+# 3. Clean Optional Attachments (Collapsed neatly so interface stays super clean!)
+with st.expander("📎 Optional: Upload a PDF or Paste Long Notes"):
+    up_col, txt_col = st.columns(2, gap="medium")
+    pdf_text = ""
+    page_count = 0
